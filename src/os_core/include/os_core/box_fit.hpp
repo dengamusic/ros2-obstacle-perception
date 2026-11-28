@@ -12,8 +12,9 @@
 namespace os_core {
 
 struct BoxFitParams {
-  float angle_step_deg = 1.f;
-  float min_distance = 0.01f;  // m, floor in the closeness score (avoids 1/0)
+  float angle_step_deg = 1.f;     // final heading resolution
+  float coarse_step_deg = 5.f;    // first pass; then refine +-coarse_step at angle_step. <= angle_step: exhaustive
+  float min_distance = 0.01f;     // m, floor in the closeness score (avoids 1/0)
 };
 
 Box fit_box(const Cloud& cloud, const std::vector<uint32_t>& indices, const BoxFitParams& params = {});

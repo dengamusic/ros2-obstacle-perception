@@ -25,3 +25,10 @@ cluster_detector:
     max_height: 3.5
     max_range: 50.0
     processing_budget_ms: 50.0
+segmentation:
+  ros__parameters:
+    processing_budget_ms: 15.0
+object_classifier:
+  ros__parameters:
+    max_mask_age_s: 0.05   # scan and image share a stamp in KITTI; 0.05 s = half a LiDAR period
+    min_painted: 5

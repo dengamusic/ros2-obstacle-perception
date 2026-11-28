@@ -17,11 +17,11 @@ Box fit_box(const Cloud& cloud, const std::vector<uint32_t>& indices, const BoxF
   }
 
   constexpr float kPi = 3.14159265359f;
-  const int steps = std::max(1, static_cast<int>(std::lround(90.f / params.angle_step_deg)));
-  float best_score = -1.f, best_theta = 0.f;
+  constexpr float kDeg = kPi / 180.f;
   std::vector<float> c1(indices.size()), c2(indices.size());
-  for (int s = 0; s < steps; ++s) {
-    const float theta = static_cast<float>(s) * (kPi / 2.f) / static_cast<float>(steps);
+  // Closeness score of the rectangle at heading theta: each point counts with 1/distance to its nearer
+  // rectangle edge along each axis.
+  auto score_at = [&](float theta) {
     const float ct = std::cos(theta), st = std::sin(theta);
     float c1min = std::numeric_limits<float>::max(), c1max = std::numeric_limits<float>::lowest();
     float c2min = c1min, c2max = c1max;
@@ -34,17 +34,33 @@ Box fit_box(const Cloud& cloud, const std::vector<uint32_t>& indices, const BoxF
       c2min = std::min(c2min, c2[k]);
       c2max = std::max(c2max, c2[k]);
     }
-    // Closeness: each point counts with 1/distance to its nearer rectangle edge along each axis.
     float score = 0.f;
     for (size_t k = 0; k < indices.size(); ++k) {
       const float d1 = std::min(c1max - c1[k], c1[k] - c1min);
       const float d2 = std::min(c2max - c2[k], c2[k] - c2min);
       score += 1.f / std::max(std::min(d1, d2), params.min_distance);
     }
-    if (score > best_score) {
-      best_score = score;
-      best_theta = theta;
+    return score;
+  };
+  // Headings are equivalent modulo 90 degrees. Coarse pass over [0, 90), then a fine pass around the best.
+  float best_score = -1.f, best_theta = 0.f;
+  auto search = [&](float from_deg, float to_deg, float step_deg) {
+    for (float d = from_deg; d < to_deg - 1e-4f; d += step_deg) {
+      const float theta = std::fmod(d + 90.f, 90.f) * kDeg;
+      const float sc = score_at(theta);
+      if (sc > best_score) {
+        best_score = sc;
+        best_theta = theta;
+      }
     }
+  };
+  const float fine = std::max(params.angle_step_deg, 0.01f);
+  if (params.coarse_step_deg <= fine) {
+    search(0.f, 90.f, fine);
+  } else {
+    search(0.f, 90.f, params.coarse_step_deg);
+    const float centre = best_theta / kDeg;
+    search(centre - params.coarse_step_deg, centre + params.coarse_step_deg + fine, fine);
   }
 
   const float ct = std::cos(best_theta), st = std::sin(best_theta);

@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <numeric>
+#include <random>
 
 #include "os_core/box_fit.hpp"
 
@@ -50,6 +51,25 @@ TEST_P(BoxFitHeading, RecoversLShape) {  // REQ-FUNC-03
 }
 
 INSTANTIATE_TEST_SUITE_P(Headings, BoxFitHeading, ::testing::Values(0.f, 0.3f, 0.79f, 1.2f, -0.5f, 1.57f));
+
+TEST(BoxFit, CoarseToFineMatchesExhaustive) {
+  // Random L-shapes with noise: the two-pass search must land within one fine step of the exhaustive one.
+  std::mt19937 rng(3);
+  std::uniform_real_distribution<float> yaw(-1.6f, 1.6f), len(1.f, 6.f), noise(-0.03f, 0.03f);
+  for (int trial = 0; trial < 50; ++trial) {
+    auto c = l_shape(10.f, 0.f, len(rng), 0.6f * len(rng) + 0.5f, yaw(rng));
+    for (auto& p : c) {
+      p.x += noise(rng);
+      p.y += noise(rng);
+    }
+    std::vector<uint32_t> idx(c.size());
+    std::iota(idx.begin(), idx.end(), 0u);
+    os_core::BoxFitParams exhaustive;
+    exhaustive.coarse_step_deg = 0.f;
+    const auto a = os_core::fit_box(c, idx), b = os_core::fit_box(c, idx, exhaustive);
+    EXPECT_LT(angle_diff(a.yaw, b.yaw), 1.5f * kPi / 180.f) << "trial " << trial;
+  }
+}
 
 TEST(BoxFit, EmptyAndSinglePoint) {
   os_core::Cloud c{{1.f, 2.f, 3.f, 0.f}};

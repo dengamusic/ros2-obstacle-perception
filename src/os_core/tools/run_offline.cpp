@@ -24,7 +24,10 @@
 #include "os_core/clustering.hpp"
 #include "os_core/ground_segmentation.hpp"
 #include "os_core/kitti_io.hpp"
+#include "os_core/painting.hpp"
 #include "os_core/params_yaml.hpp"
+
+#include <opencv2/imgcodecs.hpp>
 
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
@@ -38,11 +41,39 @@ struct Args {
   std::string cluster = "ours";  // ours | pcl  (pcl = PCL EuclideanClusterExtraction, tolerance_min)
   float height_threshold = 0.25f;  // height baseline: ground if z < -sensor_height + threshold
   int first = 0, last = -1, threads = 1, stride = 1;
+  std::string classes_dir;  // camera class maps (segment_offline output): enables painting
+  std::string calib;        // KITTI calib.txt (P2, Tr) for the projection
 };
+
+// P2 * Tr from a KITTI calib.txt: velodyne -> left colour image pixels.
+os_core::Projection kitti_projection(const std::string& path) {
+  std::ifstream f(path);
+  if (!f) throw std::runtime_error("cannot open " + path);
+  std::array<double, 12> p2{}, tr{};
+  std::string key;
+  bool have_p2 = false, have_tr = false;
+  while (f >> key) {
+    std::array<double, 12>* dst = key == "P2:" ? &p2 : key == "Tr:" ? &tr : nullptr;
+    std::array<double, 12> tmp{};
+    for (double& v : (dst ? *dst : tmp)) f >> v;
+    have_p2 |= key == "P2:";
+    have_tr |= key == "Tr:";
+  }
+  if (!have_p2 || !have_tr) throw std::runtime_error(path + ": need P2 and Tr");
+  os_core::Projection P{};
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 4; ++c) {
+      double v = c == 3 ? p2[static_cast<size_t>(r * 4 + 3)] : 0.0;  // Tr's implicit last row is [0 0 0 1]
+      for (int k = 0; k < 3; ++k) v += p2[static_cast<size_t>(r * 4 + k)] * tr[static_cast<size_t>(k * 4 + c)];
+      P[static_cast<size_t>(r * 4 + c)] = v;
+    }
+  }
+  return P;
+}
 
 void usage() {
   std::cerr << "run_offline --velodyne DIR --out DIR --params YAML [--ground ours|height | --ground_from DIR]\n"
-               "            [--cluster ours|pcl]\n"
+               "            [--cluster ours|pcl] [--classes CLASS_MAP_DIR --calib KITTI_CALIB]\n"
                "            [--height_threshold M] [--first N] [--last N] [--stride N] [--threads N]\n";
 }
 
@@ -100,6 +131,8 @@ int main(int argc, char** argv) {
     else if (k == "--last") a.last = std::stoi(next());
     else if (k == "--stride") a.stride = std::stoi(next());
     else if (k == "--threads") a.threads = std::stoi(next());
+    else if (k == "--classes") a.classes_dir = next();
+    else if (k == "--calib") a.calib = next();
     else { usage(); return 2; }
   }
   if (a.velodyne_dir.empty() || a.out_dir.empty() || a.params.empty()) { usage(); return 2; }
@@ -113,6 +146,10 @@ int main(int argc, char** argv) {
   std::vector<int> frames;
   for (int f = a.first; f <= last; f += a.stride) frames.push_back(f);
 
+  if (a.classes_dir.empty() != a.calib.empty()) { usage(); return 2; }
+  const bool painting = !a.classes_dir.empty();
+  const os_core::Projection projection = painting ? kitti_projection(a.calib) : os_core::Projection{};
+  const auto groups = os_core::cityscapes_object_groups();
   const os_core::GroundSegmentation ground(os_core::load_ground_params(a.params));
   const os_core::EuclideanClustering clustering(os_core::load_cluster_params(a.params));
   fs::create_directories(a.out_dir);
@@ -120,7 +157,7 @@ int main(int argc, char** argv) {
   std::mutex io_mutex;
   std::ofstream timing(fs::path(a.out_dir) / "timing.csv"), boxes(fs::path(a.out_dir) / "boxes.csv");
   timing << "frame,points,ground_ms,cluster_ms,box_ms,clusters\n";
-  boxes << "frame,cluster,points,cx,cy,cz,length,width,height,yaw\n";
+  boxes << "frame,cluster,points,cx,cy,cz,length,width,height,yaw,group,group_fraction,painted\n";
 
   std::atomic<size_t> next_job{0};
   auto worker = [&]() {
@@ -175,6 +212,19 @@ int main(int argc, char** argv) {
       for (const auto& c : clusters) fitted.push_back(os_core::fit_box(cloud, c));
       const double box_ms = ms_since(t0);
 
+      std::vector<os_core::Vote> votes(clusters.size());
+      if (painting) {
+        char cname[32];
+        std::snprintf(cname, sizeof(cname), "%06d.png", f);
+        const cv::Mat mask = cv::imread((fs::path(a.classes_dir) / cname).string(), cv::IMREAD_UNCHANGED);
+        if (mask.empty() || mask.type() != CV_8UC1) throw std::runtime_error(std::string("bad class map ") + cname);
+        const auto painted = os_core::paint(cloud, projection, {mask.cols, mask.rows, mask.data});
+        for (size_t c = 0; c < clusters.size(); ++c) votes[c] = os_core::vote(painted, clusters[c], groups);
+        std::snprintf(cname, sizeof(cname), "%06d.paint.bin", f);
+        std::ofstream(fs::path(a.out_dir) / cname, std::ios::binary)
+            .write(reinterpret_cast<const char*>(painted.data()), static_cast<std::streamsize>(painted.size()));
+      }
+
       std::vector<int32_t> out(cloud.size());
       for (size_t i = 0; i < cloud.size(); ++i) {
         out[i] = g.label[i] == os_core::kIgnored ? -2 : (g.label[i] == os_core::kGround ? -1 : 0);
@@ -193,7 +243,8 @@ int main(int argc, char** argv) {
       for (size_t c = 0; c < clusters.size(); ++c) {
         const auto& b = fitted[c];
         boxes << f << ',' << c + 1 << ',' << clusters[c].size() << ',' << b.cx << ',' << b.cy << ',' << b.cz << ','
-              << b.length << ',' << b.width << ',' << b.height << ',' << b.yaw << '\n';
+              << b.length << ',' << b.width << ',' << b.height << ',' << b.yaw << ','
+              << static_cast<int>(votes[c].cls) << ',' << votes[c].fraction << ',' << votes[c].painted << '\n';
       }
     }
   };

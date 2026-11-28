@@ -22,16 +22,21 @@ find_package(sensor_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(diagnostic_updater REQUIRED)
 find_package(autoware_perception_msgs REQUIRED)
+find_package(message_filters REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_eigen REQUIRED)
 
 add_library(os_nodes SHARED
-  src/cloud_conversions.cpp src/ground_segmentation_node.cpp src/cluster_detector_node.cpp)
+  src/cloud_conversions.cpp src/ground_segmentation_node.cpp src/cluster_detector_node.cpp
+  src/object_classifier_node.cpp)
 target_include_directories(os_nodes PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_link_libraries(os_nodes PUBLIC
   os_core::os_core rclcpp::rclcpp rclcpp_lifecycle::rclcpp_lifecycle rclcpp_components::component
   ${sensor_msgs_TARGETS} ${visualization_msgs_TARGETS} diagnostic_updater::diagnostic_updater
-  ${autoware_perception_msgs_TARGETS})
+  ${autoware_perception_msgs_TARGETS} message_filters::message_filters tf2_ros::tf2_ros tf2_eigen::tf2_eigen)
 rclcpp_components_register_node(os_nodes PLUGIN "os_nodes::GroundSegmentationNode" EXECUTABLE ground_segmentation)
 rclcpp_components_register_node(os_nodes PLUGIN "os_nodes::ClusterDetectorNode" EXECUTABLE cluster_detector)
+rclcpp_components_register_node(os_nodes PLUGIN "os_nodes::ObjectClassifierNode" EXECUTABLE object_classifier)
 
 install(TARGETS os_nodes ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
 

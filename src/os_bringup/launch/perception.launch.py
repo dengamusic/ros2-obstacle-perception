@@ -1,29 +1,29 @@
-"""LiDAR obstacle perception: ground segmentation -> cluster detection, composed in one process.
+"""Obstacle perception: LiDAR ground segmentation -> clustering, plus (camera:=true) GPU segmentation ->
+camera-LiDAR object classification. All nodes are lifecycle components in one container with intra-process
+communication; the lifecycle manager configures and activates them in order.
 
-    ros2 launch os_bringup perception.launch.py use_sim_time:=true
+    ros2 launch os_bringup perception.launch.py camera:=true engine:=/path/segformer_b2_fp16.engine
 
-Both nodes are lifecycle components in one container with intra-process communication, so the obstacle
-cloud is handed over as a pointer, not serialised. The lifecycle manager configures and activates them.
+Outputs: /perception/objects (LiDAR-only, class UNKNOWN) and, with the camera, /perception/classified_objects.
 """
 import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import ComposableNodeContainer, Node
 from launch_ros.descriptions import ComposableNode
 
 
-def generate_launch_description():
+def nodes(context):
     params = os.path.join(get_package_share_directory("os_bringup"), "config", "perception.yaml")
-    sim = LaunchConfiguration("use_sim_time")
-    points = LaunchConfiguration("points")
+    sim = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
+    points = LaunchConfiguration("points").perform(context)
+    camera = LaunchConfiguration("camera").perform(context).lower() == "true"
     common = {"use_sim_time": sim}
     ipc = [{"use_intra_process_comms": True}]
-    container = ComposableNodeContainer(
-        name="perception_container", namespace="", package="rclcpp_components", executable="component_container_mt",
-        composable_node_descriptions=[
+    composable = [
             ComposableNode(package="os_nodes", plugin="os_nodes::GroundSegmentationNode", name="ground_segmentation",
                            parameters=[params, common], extra_arguments=ipc,
                            remappings=[("~/input/points", points),
@@ -35,11 +35,38 @@ def generate_launch_description():
                                        ("~/output/objects", "/perception/objects"),
                                        ("~/output/clusters", "/perception/clusters"),
                                        ("~/output/markers", "/perception/markers")]),
-        ],
-        output="screen")
+    ]
+    names = ["ground_segmentation", "cluster_detector"]
+    if camera:
+        composable += [
+            ComposableNode(package="os_gpu", plugin="os_gpu::SegmentationNode", name="segmentation",
+                           parameters=[params, common, {"engine_path": LaunchConfiguration("engine").perform(context)}],
+                           extra_arguments=ipc,
+                           remappings=[("~/input/image", LaunchConfiguration("image").perform(context)),
+                                       ("~/output/classes", "/perception/camera_classes")]),
+            ComposableNode(package="os_nodes", plugin="os_nodes::ObjectClassifierNode", name="object_classifier",
+                           parameters=[params, common], extra_arguments=ipc,
+                           remappings=[("~/input/objects", "/perception/objects"),
+                                       ("~/input/clusters", "/perception/clusters"),
+                                       ("~/input/classes", "/perception/camera_classes"),
+                                       ("~/input/camera_info", LaunchConfiguration("camera_info").perform(context)),
+                                       ("~/output/objects", "/perception/classified_objects")]),
+        ]
+        names += ["segmentation", "object_classifier"]
+    container = ComposableNodeContainer(
+        name="perception_container", namespace="", package="rclcpp_components", executable="component_container_mt",
+        composable_node_descriptions=composable, output="screen")
     manager = Node(package="os_tools", executable="lifecycle_manager", name="lifecycle_manager", output="screen",
-                   parameters=[{"node_names": ["ground_segmentation", "cluster_detector"]}, common])
+                   parameters=[{"node_names": names}, common])
+    return [container, manager]
+
+
+def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="true"),
         DeclareLaunchArgument("points", default_value="/sensing/lidar/points"),
-        container, manager])
+        DeclareLaunchArgument("camera", default_value="false"),
+        DeclareLaunchArgument("engine", default_value=""),
+        DeclareLaunchArgument("image", default_value="/sensing/camera/image_raw"),
+        DeclareLaunchArgument("camera_info", default_value="/sensing/camera/camera_info"),
+        OpaqueFunction(function=nodes)])

@@ -24,24 +24,25 @@ find_package(yaml-cpp REQUIRED)
 
 # The algorithm library: Eigen + yaml-cpp only, no ROS, no PCL.
 add_library(os_core
-  src/ground_segmentation.cpp src/clustering.cpp src/box_fit.cpp src/kitti_io.cpp src/params_yaml.cpp)
+  src/ground_segmentation.cpp src/clustering.cpp src/box_fit.cpp src/kitti_io.cpp src/params_yaml.cpp src/painting.cpp)
 target_include_directories(os_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_link_libraries(os_core PUBLIC Eigen3::Eigen yaml-cpp)
 set_target_properties(os_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-# Offline runner (links PCL only for the PCL clustering baseline).
+# Offline runner (PCL for the PCL clustering baseline, OpenCV to read camera class maps).
 # PCL's config loads VTK, whose Ubuntu 24.04 package references MPI::MPI_C without providing it. Nothing we
 # link uses VTK, so an empty stand-in target is enough.
 if(NOT TARGET MPI::MPI_C)
   add_library(MPI::MPI_C INTERFACE IMPORTED)
 endif()
 find_package(PCL QUIET COMPONENTS common search segmentation)
-if(PCL_FOUND)
+find_package(OpenCV QUIET COMPONENTS core imgcodecs)
+if(PCL_FOUND AND OpenCV_FOUND)
   add_executable(run_offline tools/run_offline.cpp)
   # PCL headers do not survive our warning set; treat them as system headers.
   target_include_directories(run_offline SYSTEM PRIVATE ${PCL_INCLUDE_DIRS})
-  target_link_libraries(run_offline os_core ${PCL_LIBRARIES})
+  target_link_libraries(run_offline os_core ${PCL_LIBRARIES} opencv_core opencv_imgcodecs)
   target_compile_options(run_offline PRIVATE -Wno-conversion)
   install(TARGETS run_offline DESTINATION lib/${PROJECT_NAME})
 endif()
@@ -54,7 +55,7 @@ ament_export_dependencies(Eigen3 yaml-cpp)
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_os_core
-    test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp
+    test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp test/test_painting.cpp
     test/synthetic.cpp)
   target_link_libraries(test_os_core os_core)
   target_compile_definitions(test_os_core PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/data")
