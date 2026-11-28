@@ -50,7 +50,8 @@ PRED_GROUP = {0: "background", 1: "vehicle", 2: "pedestrian", 3: "two-wheeler", 
 
 def size_rule(length, width, height):
     """LiDAR-only baseline: class from box dimensions alone. Thresholds are typical object sizes, fixed
-    before any evaluation (cars/vans/trucks, standing people, bikes seen from any side)."""
+    before any evaluation (cars/vans/trucks, standing people, bikes seen from any side).
+    Must match os_core::size_rule_group (C++), which the object_classifier node uses as its fallback."""
     if 2.5 <= length <= 12.0 and 1.2 <= width <= 3.0 and 1.0 <= height <= 4.0:
         return "vehicle"
     if length <= 1.2 and width <= 1.2 and 1.0 <= height <= 2.2:
@@ -112,8 +113,10 @@ def score_frame(args):
     with open(os.path.join(pred_dir, "boxes.csv")) as f:
         for row in csv.DictReader(f):
             if int(row["frame"]) == frame:
-                boxes[int(row["cluster"])] = (PRED_GROUP[int(row["group"])],
-                                              size_rule(float(row["length"]), float(row["width"]), float(row["height"])))
+                lidar = size_rule(float(row["length"]), float(row["width"]), float(row["height"]))
+                camera = PRED_GROUP[int(row["group"])]
+                # As the object_classifier node: too few painted points -> the LiDAR size class.
+                boxes[int(row["cluster"])] = (lidar if camera == "unknown" else camera, lidar)
     clusters, csize = np.unique(pred[pred > 0], return_counts=True)
     size_of = dict(zip(clusters.tolist(), csize.tolist()))
     matched_clusters, objects = set(), []

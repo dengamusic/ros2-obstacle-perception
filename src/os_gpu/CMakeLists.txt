@@ -24,7 +24,7 @@ endif()
 add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra> $<$<COMPILE_LANGUAGE:CXX>:-Werror>)
 
 find_package(CUDAToolkit REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core imgcodecs)
+find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(rclcpp_components REQUIRED)
@@ -37,7 +37,7 @@ target_include_directories(os_gpu_core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_
 target_link_libraries(os_gpu_core PUBLIC CUDA::cudart ${NVINFER})
 
 add_executable(segment_offline tools/segment_offline.cpp)
-target_link_libraries(segment_offline os_gpu_core opencv_core opencv_imgcodecs)
+target_link_libraries(segment_offline os_gpu_core opencv_core opencv_imgcodecs opencv_imgproc)
 
 add_library(os_gpu_nodes SHARED src/segmentation_node.cpp)
 target_link_libraries(os_gpu_nodes os_gpu_core rclcpp::rclcpp rclcpp_lifecycle::rclcpp_lifecycle

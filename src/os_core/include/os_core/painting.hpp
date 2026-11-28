@@ -44,4 +44,8 @@ enum ObjectGroup : uint8_t { kBackground = 0, kVehicle = 1, kPedestrian = 2, kTw
 // painted sky is a calibration or timing error, not evidence).
 std::array<uint8_t, 256> cityscapes_object_groups();
 
+// LiDAR-only class from box dimensions (typical sizes of cars/vans/trucks, standing people, bikes), used when
+// the camera is unavailable. Must match os_tools/eval_fusion.py:size_rule, which scores it.
+uint8_t size_rule_group(const Box& box);
+
 }  // namespace os_core

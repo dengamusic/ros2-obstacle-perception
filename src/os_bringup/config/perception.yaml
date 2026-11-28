@@ -14,6 +14,7 @@ ground_segmentation:
     max_height_step: 0.4
     min_points: 10
     min_range: 2.7
+    min_planarity: 0.01    # post-freeze bug fix (near-collinear fits), found by a unit test; see README
     processing_budget_ms: 20.0
 cluster_detector:
   ros__parameters:
@@ -32,3 +33,14 @@ object_classifier:
   ros__parameters:
     max_mask_age_s: 0.05   # scan and image share a stamp in KITTI; 0.05 s = half a LiDAR period
     min_painted: 5
+health_monitor:
+  ros__parameters:
+    camera_timeout_s: 0.3
+    lidar_timeout_s: 0.3
+    max_input_age_s: 0.2
+    min_brightness: 2.0          # thresholds from KITTI training images, see README "Health monitor"
+    min_norm_sharpness: 0.005
+    max_frozen_diff: 0.5
+    min_point_ratio: 0.5
+    fault_frames: 2
+    recover_frames: 5

@@ -54,4 +54,13 @@ std::array<uint8_t, 256> cityscapes_object_groups() {
   return g;
 }
 
+uint8_t size_rule_group(const Box& b) {
+  if (b.length >= 2.5f && b.length <= 12.f && b.width >= 1.2f && b.width <= 3.f && b.height >= 1.f && b.height <= 4.f) {
+    return kVehicle;
+  }
+  if (b.length <= 1.2f && b.width <= 1.2f && b.height >= 1.f && b.height <= 2.2f) return kPedestrian;
+  if (b.length > 1.2f && b.length <= 2.5f && b.width <= 1.2f && b.height >= 0.8f && b.height <= 2.2f) return kTwoWheeler;
+  return kBackground;
+}
+
 }  // namespace os_core

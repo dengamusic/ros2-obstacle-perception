@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <limits>
+#include <random>
 #include <stdexcept>
 
 #include "os_core/ground_segmentation.hpp"
@@ -74,4 +76,28 @@ TEST(GroundSegmentation, RejectsInconsistentZones) {
   GroundParams p;
   p.zone_rings = {2, 4};
   EXPECT_THROW(GroundSegmentation{p}, std::invalid_argument);
+}
+
+TEST(GroundSegmentation, SingleRingBinsAreNotTilted) {
+  // Far away a spinning LiDAR leaves one ring arc per bin: nearly collinear points that fit a plane tilted
+  // around the arc. Such fits must be rejected (inherit the inner plane), not accepted as ground.
+  std::mt19937 rng(1);
+  std::normal_distribution<float> noise(0.f, 0.01f);  // 1 cm range noise: enough to tilt a single-arc fit
+  os_core::Cloud c;
+  for (float elev_deg = -24.f; elev_deg < -1.f; elev_deg += 0.4f) {
+    const float r = 1.73f / std::tan(-elev_deg * 3.14159265f / 180.f);
+    if (r > 70.f) continue;
+    for (float az = 0.f; az < 360.f; az += 0.4f) {
+      const float a = az * 3.14159265f / 180.f;
+      c.push_back({r * std::cos(a), r * std::sin(a), -1.73f + noise(rng), 0.f});
+    }
+  }
+  const auto r = GroundSegmentation(GroundParams{}).segment(c);
+  size_t ground = 0, scored = 0;
+  for (size_t i = 0; i < c.size(); ++i) {
+    if (r.label[i] == os_core::kIgnored) continue;
+    ++scored;
+    ground += r.label[i] == os_core::kGround;
+  }
+  EXPECT_GT(static_cast<double>(ground) / static_cast<double>(scored), 0.999);
 }

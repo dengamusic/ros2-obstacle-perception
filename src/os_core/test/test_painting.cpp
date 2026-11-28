@@ -46,3 +46,17 @@ TEST(Painting, VoteUsesGroupsAndThreshold) {
   EXPECT_FLOAT_EQ(v.fraction, 0.6f);
   EXPECT_EQ(os_core::vote(painted, {3, 4}, group, 3).cls, os_core::kUnpainted);  // too few votes
 }
+
+TEST(Painting, SizeRule) {
+  auto box = [](float l, float w, float h) {
+    os_core::Box b;
+    b.length = l;
+    b.width = w;
+    b.height = h;
+    return b;
+  };
+  EXPECT_EQ(os_core::size_rule_group(box(4.5f, 1.8f, 1.5f)), os_core::kVehicle);
+  EXPECT_EQ(os_core::size_rule_group(box(0.6f, 0.5f, 1.7f)), os_core::kPedestrian);
+  EXPECT_EQ(os_core::size_rule_group(box(1.8f, 0.6f, 1.6f)), os_core::kTwoWheeler);
+  EXPECT_EQ(os_core::size_rule_group(box(20.f, 0.3f, 2.f)), os_core::kBackground);  // a wall
+}

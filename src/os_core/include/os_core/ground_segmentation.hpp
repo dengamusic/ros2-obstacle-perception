@@ -6,7 +6,8 @@
 // "Fast segmentation of 3D point clouds"; zone layout after Lim et al. 2021, "Patchwork"). A plane is
 // accepted only if it is flat enough and continues the ground height of the bin just inside it, so a
 // bin filled by a car's flank or roof does not become "ground". Rejected or sparse bins inherit the
-// inner neighbour's plane. Points below a plane, or within `plane_distance` above it, are ground.
+// inner neighbour's plane, as do bins whose points are nearly a line (a single ring arc far away), which
+// fit a tilted plane. Points below a plane, or within `plane_distance` above it, are ground.
 #pragma once
 
 #include <cstdint>
@@ -29,6 +30,7 @@ struct GroundParams {
   float max_slope_deg = 15.f;   // max tilt of an accepted plane
   float max_height_step = 0.4f; // m; max jump of plane height against the inner bin
   int min_points = 10;          // fewer points: inherit the inner plane
+  float min_planarity = 0.01f;  // middle / largest eigenvalue of the fit points; below: a line, not a plane
   float min_range = 2.7f;       // closer points (ego vehicle) are ignored: neither ground nor obstacle
 };
 

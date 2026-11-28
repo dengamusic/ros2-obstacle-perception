@@ -43,6 +43,7 @@ class GroundSegmentationNode : public rclcpp_lifecycle::LifecycleNode {
     declare_float(*this, "max_height_step", d.max_height_step, 0.0, 5.0, "Max plane height jump vs inner bin (m)");
     declare_int(*this, "min_points", d.min_points, 3, 10000, "Min points to fit a bin plane");
     declare_float(*this, "min_range", d.min_range, 0.0, 20.0, "Points closer than this are ignored (m)");
+    declare_float(*this, "min_planarity", d.min_planarity, 0.0, 1.0, "Reject near-collinear plane fits below this ratio");
     declare_float(*this, "processing_budget_ms", 30.0, 1.0, 1000.0, "p99 processing time above this is a WARN");
   }
 
@@ -60,6 +61,7 @@ class GroundSegmentationNode : public rclcpp_lifecycle::LifecycleNode {
     p.max_height_step = get_float(*this, "max_height_step");
     p.min_points = get_int(*this, "min_points");
     p.min_range = get_float(*this, "min_range");
+    p.min_planarity = get_float(*this, "min_planarity");
     budget_ms_ = get_parameter("processing_budget_ms").as_double();
     try {
       algo_ = std::make_unique<os_core::GroundSegmentation>(p);

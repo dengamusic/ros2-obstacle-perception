@@ -1,0 +1,8 @@
+# SIL fault scenario (45 s of sensor time). Clean gaps between faults let the monitor recover.
+faults:
+  - {type: camera_blackout, start: 5.0, end: 8.0}
+  - {type: camera_blur, sigma: 4.0, start: 12.0, end: 15.0}
+  - {type: camera_frozen, start: 19.0, end: 22.0}
+  - {type: camera_dropout, start: 26.0, end: 29.0}
+  - {type: lidar_dropout, start: 33.0, end: 34.0}
+  - {type: lidar_sparse, blocked_deg: 240.0, start: 37.0, end: 40.0}

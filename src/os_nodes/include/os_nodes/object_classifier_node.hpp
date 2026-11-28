@@ -9,8 +9,9 @@
 //        tf: camera frame <- cloud frame
 //   out: ~/output/objects  DetectedObjects with classes
 // The LiDAR path never waits for the camera: each LiDAR frame uses the newest mask whose stamp is within
-// max_mask_age_s of the scan; with no such mask (camera down, segmentation deactivated by the health monitor,
-// frame outside the camera's view) objects go out LiDAR-only with class UNKNOWN. Diagnostics report the
+// max_mask_age_s of the scan. Without such a mask (camera down, segmentation deactivated by the health
+// monitor), and for objects with too few painted points (outside the camera's view), the class comes from
+// the box size (os_core::size_rule_group) with probability 0.3, so consumers can tell the two apart. Diagnostics report the
 // share of frames that were fused.
 #include <autoware_perception_msgs/msg/detected_objects.hpp>
 #include <diagnostic_updater/diagnostic_updater.hpp>

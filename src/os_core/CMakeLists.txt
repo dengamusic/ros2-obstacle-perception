@@ -24,7 +24,7 @@ find_package(yaml-cpp REQUIRED)
 
 # The algorithm library: Eigen + yaml-cpp only, no ROS, no PCL.
 add_library(os_core
-  src/ground_segmentation.cpp src/clustering.cpp src/box_fit.cpp src/kitti_io.cpp src/params_yaml.cpp src/painting.cpp)
+  src/ground_segmentation.cpp src/clustering.cpp src/box_fit.cpp src/kitti_io.cpp src/params_yaml.cpp src/painting.cpp src/image_quality.cpp)
 target_include_directories(os_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_link_libraries(os_core PUBLIC Eigen3::Eigen yaml-cpp)
@@ -37,7 +37,7 @@ if(NOT TARGET MPI::MPI_C)
   add_library(MPI::MPI_C INTERFACE IMPORTED)
 endif()
 find_package(PCL QUIET COMPONENTS common search segmentation)
-find_package(OpenCV QUIET COMPONENTS core imgcodecs)
+find_package(OpenCV QUIET COMPONENTS core imgcodecs imgproc)
 if(PCL_FOUND AND OpenCV_FOUND)
   add_executable(run_offline tools/run_offline.cpp)
   # PCL headers do not survive our warning set; treat them as system headers.
@@ -45,6 +45,10 @@ if(PCL_FOUND AND OpenCV_FOUND)
   target_link_libraries(run_offline os_core ${PCL_LIBRARIES} opencv_core opencv_imgcodecs)
   target_compile_options(run_offline PRIVATE -Wno-conversion)
   install(TARGETS run_offline DESTINATION lib/${PROJECT_NAME})
+  # Image-quality statistics on clean and synthetically degraded frames, to set the monitor's thresholds.
+  add_executable(image_quality_offline tools/image_quality_offline.cpp)
+  target_link_libraries(image_quality_offline os_core opencv_core opencv_imgcodecs opencv_imgproc)
+  install(TARGETS image_quality_offline DESTINATION lib/${PROJECT_NAME})
 endif()
 
 install(DIRECTORY include/ DESTINATION include)
@@ -55,7 +59,7 @@ ament_export_dependencies(Eigen3 yaml-cpp)
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_os_core
-    test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp test/test_painting.cpp
+    test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp test/test_painting.cpp test/test_image_quality.cpp
     test/synthetic.cpp)
   target_link_libraries(test_os_core os_core)
   target_compile_definitions(test_os_core PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/data")

@@ -21,6 +21,17 @@ uint8_t autoware_label(uint8_t group) {
   }
 }
 
+// Probability attached to size-rule classes, so consumers can tell LiDAR-only classes from camera classes.
+constexpr float kFallbackProbability = 0.3f;
+
+os_core::Box box_of(const autoware_perception_msgs::msg::DetectedObject& o) {
+  os_core::Box b;
+  b.length = static_cast<float>(o.shape.dimensions.x);
+  b.width = static_cast<float>(o.shape.dimensions.y);
+  b.height = static_cast<float>(o.shape.dimensions.z);
+  return b;
+}
+
 }  // namespace
 
 ObjectClassifierNode::ObjectClassifierNode(const rclcpp::NodeOptions& options)
@@ -123,8 +134,15 @@ void ObjectClassifierNode::on_lidar(const DetectedObjects::ConstSharedPtr& objec
     }
   }
   if (!reason.empty()) {
+    // LiDAR-only fallback: class from box size, with a low probability so consumers can tell it apart.
     last_fallback_reason_ = reason;
-    pub_->publish(std::move(out));  // LiDAR-only: classes stay UNKNOWN
+    for (auto& o : out->objects) {
+      ObjectClassification oc;
+      oc.label = autoware_label(os_core::size_rule_group(box_of(o)));
+      oc.probability = kFallbackProbability;
+      o.classification.assign(1, oc);
+    }
+    pub_->publish(std::move(out));
     return;
   }
 
@@ -147,13 +165,17 @@ void ObjectClassifierNode::on_lidar(const DetectedObjects::ConstSharedPtr& objec
     if (*id >= 1 && *id <= members.size()) members[*id - 1].push_back(i);
   }
   for (size_t c = 0; c < out->objects.size(); ++c) {
+    auto& o = out->objects[c];
     const os_core::Vote v = os_core::vote(painted, members[c], groups_, static_cast<uint32_t>(min_painted_));
-    auto& cls = out->objects[c].classification;
-    cls.clear();
     ObjectClassification oc;
-    oc.label = v.cls == os_core::kUnpainted ? ObjectClassification::UNKNOWN : autoware_label(v.cls);
-    oc.probability = v.cls == os_core::kUnpainted ? 1.0f : v.fraction;
-    cls.push_back(oc);
+    if (v.cls == os_core::kUnpainted) {  // outside the image or too few painted points: LiDAR-only class
+      oc.label = autoware_label(os_core::size_rule_group(box_of(o)));
+      oc.probability = kFallbackProbability;
+    } else {
+      oc.label = autoware_label(v.cls);
+      oc.probability = v.fraction;
+    }
+    o.classification.assign(1, oc);
   }
   ++fused_;
   pub_->publish(std::move(out));

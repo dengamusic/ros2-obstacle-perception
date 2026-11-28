@@ -53,12 +53,28 @@ def nodes(context):
                                        ("~/output/objects", "/perception/classified_objects")]),
         ]
         names += ["segmentation", "object_classifier"]
+    composable.append(
+        ComposableNode(package="os_nodes", plugin="os_nodes::HealthMonitorNode", name="health_monitor",
+                       parameters=[params, common, {"managed_node": "segmentation" if camera else ""}],
+                       remappings=[("~/input/image", LaunchConfiguration("image").perform(context)),
+                                   ("~/input/points", points)]))
     container = ComposableNodeContainer(
         name="perception_container", namespace="", package="rclcpp_components", executable="component_container_mt",
         composable_node_descriptions=composable, output="screen")
     manager = Node(package="os_tools", executable="lifecycle_manager", name="lifecycle_manager", output="screen",
                    parameters=[{"node_names": names}, common])
-    return [container, manager]
+    actions = [container, manager]
+    scenario = LaunchConfiguration("fault_scenario").perform(context)
+    if scenario:  # SIL: sensors arrive on /raw/..., the injector republishes them (with faults) on /sensing/...
+        actions.append(Node(package="os_tools", executable="fault_injector", name="fault_injector", output="screen",
+                            parameters=[{"scenario": scenario}, common]))
+    if LaunchConfiguration("latency_probe").perform(context).lower() == "true":
+        # A separate process, like a downstream consumer: scan in -> object list out, wall time.
+        actions.append(Node(package="os_nodes", executable="latency_probe", name="latency_probe", output="screen",
+                            remappings=[("~/input/points", points),
+                                        ("~/input/objects", "/perception/classified_objects" if camera
+                                         else "/perception/objects")]))
+    return actions
 
 
 def generate_launch_description():
@@ -69,4 +85,7 @@ def generate_launch_description():
         DeclareLaunchArgument("engine", default_value=""),
         DeclareLaunchArgument("image", default_value="/sensing/camera/image_raw"),
         DeclareLaunchArgument("camera_info", default_value="/sensing/camera/camera_info"),
+        DeclareLaunchArgument("latency_probe", default_value="false"),
+        DeclareLaunchArgument("fault_scenario", default_value="",
+                              description="SIL only: scenario YAML; starts the fault injector on /raw/* topics"),
         OpaqueFunction(function=nodes)])

@@ -20,7 +20,9 @@ struct Plane {
 };
 
 // Least-squares plane through the given points (smallest-variance direction of their covariance).
-bool fit_plane(const Cloud& cloud, const std::vector<uint32_t>& idx, Plane& out) {
+// Rejects point sets that are nearly a line (middle eigenvalue < min_planarity x largest): one LiDAR ring
+// arc in a far bin fits every plane that contains the arc, and noise picks a tilted one.
+bool fit_plane(const Cloud& cloud, const std::vector<uint32_t>& idx, Plane& out, float min_planarity) {
   if (idx.size() < 3) return false;
   Eigen::Vector3f mean = Eigen::Vector3f::Zero();
   for (uint32_t i : idx) mean += Eigen::Vector3f(cloud[i].x, cloud[i].y, cloud[i].z);
@@ -31,7 +33,9 @@ bool fit_plane(const Cloud& cloud, const std::vector<uint32_t>& idx, Plane& out)
     cov += q * q.transpose();
   }
   Eigen::SelfAdjointEigenSolver<Eigen::Matrix3f> solver(cov);
-  Eigen::Vector3f n = solver.eigenvectors().col(0);  // eigenvalues are sorted ascending
+  const Eigen::Vector3f ev = solver.eigenvalues();  // ascending
+  if (ev(1) < min_planarity * ev(2)) return false;
+  Eigen::Vector3f n = solver.eigenvectors().col(0);
   if (n.z() < 0.f) n = -n;
   if (n.z() < 1e-3f) return false;  // vertical: cannot be ground
   out.n = n;
@@ -127,13 +131,13 @@ GroundResult GroundSegmentation::segment(const Cloud& cloud) const {
               seeds.push_back(bin[k]);
             }
             Plane fitted;
-            bool ok = fit_plane(cloud, seeds, fitted);
+            bool ok = fit_plane(cloud, seeds, fitted, p.min_planarity);
             for (int it = 1; ok && it < p.iterations; ++it) {
               inliers.clear();
               for (uint32_t i : bin) {
                 if (std::fabs(fitted.dist(cloud[i])) < p.plane_distance) inliers.push_back(i);
               }
-              ok = fit_plane(cloud, inliers, fitted);
+              ok = fit_plane(cloud, inliers, fitted, p.min_planarity);
             }
             if (ok) {
               const float rc = p.zone_edges[z] + (static_cast<float>(ring) + 0.5f) * ring_w;

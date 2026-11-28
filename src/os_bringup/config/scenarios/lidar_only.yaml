@@ -1,0 +1,7 @@
+# SIL fault scenario for the CPU-only CI (no camera branch): LiDAR faults and camera faults that the
+# monitor must still detect even though no segmentation node is managed.
+faults:
+  - {type: camera_blackout, start: 5.0, end: 8.0}
+  - {type: camera_blur, sigma: 4.0, start: 11.0, end: 14.0}
+  - {type: lidar_dropout, start: 18.0, end: 19.0}
+  - {type: lidar_sparse, blocked_deg: 240.0, start: 22.0, end: 25.0}

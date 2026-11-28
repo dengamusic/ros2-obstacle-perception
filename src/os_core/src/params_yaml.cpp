@@ -37,6 +37,7 @@ GroundParams load_ground_params(const std::string& yaml_path, const std::string&
   get(n, "max_height_step", p.max_height_step);
   get(n, "min_points", p.min_points);
   get(n, "min_range", p.min_range);
+  get(n, "min_planarity", p.min_planarity);
   return p;
 }
 

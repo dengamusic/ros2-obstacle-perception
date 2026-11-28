@@ -14,5 +14,7 @@ setup(
         "kitti_to_bag = os_tools.kitti_to_bag:main",
         "eval_lidar = os_tools.eval_lidar:main",
         "benchmark = os_tools.benchmark:main",
+        "fault_injector = os_tools.fault_injector:main",
+        "make_synthetic_bag = os_tools.make_synthetic_bag:main",
     ]},
 )
