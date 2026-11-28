@@ -1,0 +1,25 @@
+Bootstrap: docker
+From: ros:jazzy-perception
+
+%post
+  set -e
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update
+  apt-get install -y --no-install-recommends wget gnupg ca-certificates \
+      ros-jazzy-autoware-perception-msgs ros-jazzy-vision-msgs ros-jazzy-foxglove-bridge \
+      ros-jazzy-ament-cmake-clang-format ros-jazzy-ament-cmake-clang-tidy \
+      clang-tidy clang-format gcovr lcov python3-pytest python3-pip python3-scipy \
+      python3-matplotlib python3-yaml libeigen3-dev
+  wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+  dpkg -i cuda-keyring_1.1-1_all.deb && rm cuda-keyring_1.1-1_all.deb
+  apt-get update
+  apt-get install -y --no-install-recommends cuda-nvcc-12-9 cuda-cudart-dev-12-9 cuda-nvrtc-dev-12-9 \
+      libcublas-dev-12-9 cuda-profiler-api-12-9
+  # Pin every TensorRT package to the CUDA 12.9 build (the host driver supports CUDA <= 13.0).
+  printf 'Package: libnvinfer* libnvonnxparsers* tensorrt*\nPin: version 11.5.0.63-1+cuda12.9\nPin-Priority: 1001\n' > /etc/apt/preferences.d/tensorrt
+  apt-get install -y --no-install-recommends libnvinfer-dev libnvonnxparsers-dev libnvinfer-plugin-dev libnvinfer-bin
+  rm -rf /var/lib/apt/lists/*
+
+%environment
+  export PATH=/usr/local/cuda-12.9/bin:$PATH
+  export LD_LIBRARY_PATH=/usr/local/cuda-12.9/lib64:$LD_LIBRARY_PATH

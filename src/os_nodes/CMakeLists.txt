@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.16)
+project(os_nodes LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+add_compile_options(-Wall -Wextra -Wpedantic -Wshadow -Werror)
+option(OS_SANITIZE "Build with AddressSanitizer + UndefinedBehaviorSanitizer" OFF)
+if(OS_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(os_core REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(rclcpp_components REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
+find_package(diagnostic_updater REQUIRED)
+find_package(autoware_perception_msgs REQUIRED)
+
+add_library(os_nodes SHARED
+  src/cloud_conversions.cpp src/ground_segmentation_node.cpp src/cluster_detector_node.cpp)
+target_include_directories(os_nodes PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_link_libraries(os_nodes PUBLIC
+  os_core::os_core rclcpp::rclcpp rclcpp_lifecycle::rclcpp_lifecycle rclcpp_components::component
+  ${sensor_msgs_TARGETS} ${visualization_msgs_TARGETS} diagnostic_updater::diagnostic_updater
+  ${autoware_perception_msgs_TARGETS})
+rclcpp_components_register_node(os_nodes PLUGIN "os_nodes::GroundSegmentationNode" EXECUTABLE ground_segmentation)
+rclcpp_components_register_node(os_nodes PLUGIN "os_nodes::ClusterDetectorNode" EXECUTABLE cluster_detector)
+
+install(TARGETS os_nodes ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_os_nodes test/test_cloud_conversions.cpp test/test_nodes.cpp)
+  target_link_libraries(test_os_nodes os_nodes)
+endif()
+
+ament_package()

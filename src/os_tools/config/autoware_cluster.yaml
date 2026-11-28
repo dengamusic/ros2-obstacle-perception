@@ -1,0 +1,12 @@
+# Autoware euclidean_cluster defaults (autoware_universe, perception/autoware_euclidean_cluster/config/
+# euclidean_cluster.param.yaml, fetched 2026-11-28): tolerance 0.7 m, 10..1000 points per cluster.
+# Ground parameters are ours, so only the clustering differs; the ROI (height, range) is shared.
+ground_segmentation:
+  ros__parameters: {}
+cluster_detector:
+  ros__parameters:
+    tolerance_min: 0.7
+    tolerance_per_m: 0.0
+    tolerance_max: 0.7
+    min_points: 10
+    max_points: 1000
