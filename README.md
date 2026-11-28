@@ -1,4 +1,4 @@
-# obstacle-stack
+# ros2-obstacle-perception
 
 A ROS 2 (Jazzy) camera–LiDAR obstacle perception stack in C++17 with a TensorRT camera branch. It notices
 when a sensor fails and falls back to LiDAR alone. Every requirement is checked by a test, including a
@@ -114,7 +114,7 @@ The question here is not "is the image bad?" but "is the camera now worse than h
 
 ### Fault injection and latency (SIL)
 
-The SIL test `src/os_bringup/test/test_sil.py` runs the real stack in `launch_testing`. A replayed bag passes
+The SIL test `src/op_bringup/test/test_sil.py` runs the real stack in `launch_testing`. A replayed bag passes
 through a fault injector, and each requirement is scored automatically
 ([report](docs/test_report.md), [requirements](docs/requirements.md)). Below: 45 s of sequence 08 with six
 injected faults and the GPU camera branch.
@@ -142,11 +142,11 @@ injected faults and the GPU camera branch.
 ## How to run
 
 The development image has ROS 2 Jazzy, CUDA 12.9, TensorRT 11 and the Autoware messages. Docker users can
-build the same recipe from `docker/obstacle_stack.def`.
+build the same recipe from `docker/ros2_obstacle_perception.def`.
 
 ```bash
-apptainer build --fakeroot obstacle_stack.sif docker/obstacle_stack.def
-export OS_SIF=$PWD/obstacle_stack.sif
+apptainer build --fakeroot ros2_obstacle_perception.sif docker/ros2_obstacle_perception.def
+export OP_SIF=$PWD/ros2_obstacle_perception.sif
 scripts/in_container.sh colcon build
 scripts/in_container.sh colcon test && scripts/in_container.sh colcon test-result --verbose
 ```
@@ -161,8 +161,8 @@ scripts/in_container.sh trtexec --onnx=segformer_b2_fp16.onnx --saveEngine=segfo
 To replay KITTI through the stack:
 
 ```bash
-scripts/in_container.sh python3 -m os_tools.kitti_to_bag --seq 08 --out bags/s08 --first 0 --last 449
-scripts/in_container.sh ros2 launch os_bringup perception.launch.py camera:=true engine:=$PWD/segformer_b2_fp16.engine
+scripts/in_container.sh python3 -m op_tools.kitti_to_bag --seq 08 --out bags/s08 --first 0 --last 449
+scripts/in_container.sh ros2 launch op_bringup perception.launch.py camera:=true engine:=$PWD/segformer_b2_fp16.engine
 scripts/in_container.sh ros2 bag play bags/s08 --clock
 ```
 
@@ -170,28 +170,28 @@ To run the SIL test on KITTI with the camera branch:
 
 ```bash
 SIL_BAG=bags/s08 SIL_CAMERA=true SIL_PERF=true SIL_ENGINE=$PWD/segformer_b2_fp16.engine \
-SIL_SCENARIO=src/os_bringup/config/scenarios/full.yaml SIL_OUT=results/sil.json \
-  scripts/in_container.sh colcon test --packages-select os_bringup
-python3 -m os_tools.sil_report results/sil.json > docs/test_report.md
+SIL_SCENARIO=src/op_bringup/config/scenarios/full.yaml SIL_OUT=results/sil.json \
+  scripts/in_container.sh colcon test --packages-select op_bringup
+python3 -m op_tools.sil_report results/sil.json > docs/test_report.md
 ```
 
 To reproduce the benchmark (training split, then held-out):
 
 ```bash
 baselines/patchworkpp/build.sh
-scripts/in_container.sh bash -c 'cd src/os_tools && python3 -m os_tools.benchmark \
+scripts/in_container.sh bash -c 'cd src/op_tools && python3 -m op_tools.benchmark \
   --methods ours height patchworkpp ours+autoware patchworkpp+autoware --split val --stride 1'
 ```
 
 ## Engineering
 
 ```
-src/os_core     algorithms, no ROS: ground segmentation, clustering, boxes, painting, image quality
+src/op_core     algorithms, no ROS: ground segmentation, clustering, boxes, painting, image quality
                 + run_offline (benchmarks) + GTest (32 tests, 99 % line coverage, ASan/UBSan clean)
-src/os_nodes    lifecycle components: ground, clusters, classifier, health monitor, latency probe
-src/os_gpu      TensorRT segmenter + CUDA kernels + node (skips itself without CUDA)
-src/os_tools    KITTI -> rosbag2, synthetic bag, evaluation, tuning, fault injector, report
-src/os_bringup  launch, parameters, Fast DDS profile, fault scenarios, SIL launch test
+src/op_nodes    lifecycle components: ground, clusters, classifier, health monitor, latency probe
+src/op_gpu      TensorRT segmenter + CUDA kernels + node (skips itself without CUDA)
+src/op_tools    KITTI -> rosbag2, synthetic bag, evaluation, tuning, fault injector, report
+src/op_bringup  launch, parameters, Fast DDS profile, fault scenarios, SIL launch test
 baselines/      Patchwork++ runner (pinned commit); Autoware parameters
 docs/           requirements, test report, safety analysis, design decisions, Kurzfassung
 ```

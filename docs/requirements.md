@@ -6,14 +6,14 @@ CI on a synthetic bag (LiDAR path) and on reference hardware on KITTI sequence 0
 
 | ID | Requirement | Verification | Evidence |
 |---|---|---|---|
-| REQ-FUNC-01 | Separate ground from obstacle points in a 64-beam LiDAR scan, on flat and sloped roads. | Unit tests; held-out benchmark | `os_core/test/test_ground_segmentation.cpp`; README "Results" |
-| REQ-FUNC-02 | Group obstacle points into objects by Euclidean connectivity with a range-dependent tolerance, exactly (no approximation). | Unit tests against a brute-force reference (random, dense, fixed and range-adaptive) | `os_core/test/test_clustering.cpp` |
-| REQ-FUNC-03 | Fit an oriented 3D box to every object. | Unit tests (L-shapes at six headings; fast search vs exhaustive on 50 noisy shapes) | `os_core/test/test_box_fit.cpp` |
-| REQ-FUNC-04 | Publish objects as `autoware_perception_msgs/DetectedObjects` in the sensor frame. | Node test (two cars through real topics) | `os_nodes/test/test_nodes.cpp` |
-| REQ-FUNC-05 | Classify objects as vehicle, pedestrian or two-wheeler from the camera's semantic mask projected onto the LiDAR points. | Unit tests; held-out evaluation | `os_core/test/test_painting.cpp`; README "Results" |
-| REQ-FUNC-06 | Nodes are lifecycle-managed: no output unless active; invalid parameter sets fail `configure`; out-of-range values are rejected. | Node tests | `os_nodes/test/test_nodes.cpp` |
+| REQ-FUNC-01 | Separate ground from obstacle points in a 64-beam LiDAR scan, on flat and sloped roads. | Unit tests; held-out benchmark | `op_core/test/test_ground_segmentation.cpp`; README "Results" |
+| REQ-FUNC-02 | Group obstacle points into objects by Euclidean connectivity with a range-dependent tolerance, exactly (no approximation). | Unit tests against a brute-force reference (random, dense, fixed and range-adaptive) | `op_core/test/test_clustering.cpp` |
+| REQ-FUNC-03 | Fit an oriented 3D box to every object. | Unit tests (L-shapes at six headings; fast search vs exhaustive on 50 noisy shapes) | `op_core/test/test_box_fit.cpp` |
+| REQ-FUNC-04 | Publish objects as `autoware_perception_msgs/DetectedObjects` in the sensor frame. | Node test (two cars through real topics) | `op_nodes/test/test_nodes.cpp` |
+| REQ-FUNC-05 | Classify objects as vehicle, pedestrian or two-wheeler from the camera's semantic mask projected onto the LiDAR points. | Unit tests; held-out evaluation | `op_core/test/test_painting.cpp`; README "Results" |
+| REQ-FUNC-06 | Nodes are lifecycle-managed: no output unless active; invalid parameter sets fail `configure`; out-of-range values are rejected. | Node tests | `op_nodes/test/test_nodes.cpp` |
 | REQ-FUNC-07 | The ROS stack produces exactly the per-point output of the offline evaluation. | SIL equivalence check, 200 frames | `scripts/sil_equivalence.sh` |
-| REQ-FUNC-08 | One parameter file serves the nodes and the offline tools; every parameter has a description and a range. | Unit test of the loader; `ros2 param describe` | `os_core/test/test_params_yaml.cpp`, `os_bringup/config/perception.yaml` |
+| REQ-FUNC-08 | One parameter file serves the nodes and the offline tools; every parameter has a description and a range. | Unit test of the loader; `ros2 param describe` | `op_core/test/test_params_yaml.cpp`, `op_bringup/config/perception.yaml` |
 | REQ-FUNC-10 | An object list is published for every scan received, also while the camera is faulty. | SIL | [test_report.md](test_report.md) |
 | REQ-PERF-01 | End-to-end latency (scan in, classified object list out) p99 <= 100 ms at 10 Hz on reference hardware. | SIL on KITTI with the latency probe | [test_report.md](test_report.md) |
 | REQ-PERF-02 | Every node reports its processing time (p50, p99) against a budget in `/diagnostics`. | Inspection of `/diagnostics` | `perception.yaml` (`processing_budget_ms`) |

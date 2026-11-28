@@ -5,7 +5,7 @@ sequences unless marked held-out.
 
 ## Architecture
 
-- **Algorithms in a ROS-free library (`os_core`), nodes as thin wrappers.** The same code runs in the nodes,
+- **Algorithms in a ROS-free library (`op_core`), nodes as thin wrappers.** The same code runs in the nodes,
   the offline evaluation and the unit tests; `scripts/sil_equivalence.sh` checks that the ROS stack's per-point
   output equals the offline output (200/200 frames). Alternative: logic in node callbacks - untestable without
   ROS and impossible to benchmark on 20 000 scans.
@@ -37,7 +37,7 @@ sequences unless marked held-out.
 - **L-shape boxes, coarse-to-fine heading search** (5 deg, then 1 deg): 7.4 -> 2.5 ms per scan, within one
   step of the exhaustive search on 50 noisy shapes.
 - **Parameters were tuned on sequences 00-07, 09, 10 with selection rules fixed before the search**
-  (`os_tools/tune.py`); sequence 08 was scored once with the frozen parameters. The ground rule (maximise F1)
+  (`op_tools/tune.py`); sequence 08 was scored once with the frozen parameters. The ground rule (maximise F1)
   ignored phantom obstacles and doubled them (4.2 -> 8.0 per scan); kept as decided, reported in the README.
 
 ## Camera branch

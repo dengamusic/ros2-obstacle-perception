@@ -1,4 +1,4 @@
-# Checks run in CI on os_core (the algorithm library). Noise-only checks are disabled.
+# Checks run in CI on op_core (the algorithm library). Noise-only checks are disabled.
 Checks: >
   bugprone-*,
   performance-*,
@@ -8,4 +8,4 @@ Checks: >
   -bugprone-narrowing-conversions,
   -bugprone-implicit-widening-of-multiplication-result
 WarningsAsErrors: '*'
-HeaderFilterRegex: 'os_core/.*'
+HeaderFilterRegex: 'op_core/.*'

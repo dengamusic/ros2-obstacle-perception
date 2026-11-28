@@ -4,7 +4,7 @@ on:
   push:
   pull_request:
 
-# CPU-only: GitHub runners have no GPU, so os_gpu skips itself and the SIL test runs the LiDAR path on a
+# CPU-only: GitHub runners have no GPU, so op_gpu skips itself and the SIL test runs the LiDAR path on a
 # synthetic, licence-free bag. The GPU + KITTI SIL run is done on reference hardware (docs/test_report.md).
 jobs:
   build-test:
@@ -36,7 +36,7 @@ jobs:
         shell: bash
         run: |
           source install/setup.bash
-          python3 -m os_tools.sil_report sil_results.json | tee test_report.md >> "$GITHUB_STEP_SUMMARY"
+          python3 -m op_tools.sil_report sil_results.json | tee test_report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,13 +51,13 @@ jobs:
     container: ros:jazzy-perception
     steps:
       - uses: actions/checkout@v4
-      - name: os_core under AddressSanitizer + UndefinedBehaviorSanitizer
+      - name: op_core under AddressSanitizer + UndefinedBehaviorSanitizer
         shell: bash
         env:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
           source /opt/ros/jazzy/setup.bash
-          cmake -S src/os_core -B build_asan -DOS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+          cmake -S src/op_core -B build_asan -DOS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build build_asan -j 4
           ./build_asan/test_os_core
 
@@ -66,15 +66,15 @@ jobs:
     container: ros:jazzy-perception
     steps:
       - uses: actions/checkout@v4
-      - name: Line coverage of os_core (fails under 90 %)
+      - name: Line coverage of op_core (fails under 90 %)
         shell: bash
         run: |
           apt-get update && apt-get install -y --no-install-recommends gcovr
           source /opt/ros/jazzy/setup.bash
-          cmake -S src/os_core -B build_cov -DOS_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
+          cmake -S src/op_core -B build_cov -DOS_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build build_cov -j 4
           ./build_cov/test_os_core
-          gcovr -r src/os_core --object-directory build_cov --filter src/os_core/src --fail-under-line 90 \
+          gcovr -r src/op_core --object-directory build_cov --filter src/op_core/src --fail-under-line 90 \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
   format-lint:
@@ -88,5 +88,5 @@ jobs:
           apt-get update && apt-get install -y --no-install-recommends clang-format clang-tidy
           find src -name '*.cpp' -o -name '*.hpp' -o -name '*.cu' | xargs clang-format --dry-run --Werror
           source /opt/ros/jazzy/setup.bash
-          cmake -S src/os_core -B build_tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTING=OFF
-          clang-tidy -p build_tidy src/os_core/src/*.cpp
+          cmake -S src/op_core -B build_tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTING=OFF
+          clang-tidy -p build_tidy src/op_core/src/*.cpp
