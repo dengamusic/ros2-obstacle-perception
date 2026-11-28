@@ -49,14 +49,17 @@ __global__ void sum_kernel(const float* src, size_t n, float* sum) {
   if (threadIdx.x == 0) atomicAdd(sum, partial[0]);
 }
 
-dim3 grid_for(int w, int h, dim3 block) { return dim3((w + block.x - 1) / block.x, (h + block.y - 1) / block.y); }
+dim3 grid_for(int w, int h, dim3 block) {
+  return dim3((w + block.x - 1) / block.x, (h + block.y - 1) / block.y);
+}
 
 }  // namespace
 
 void preprocess_bgr8(const uint8_t* src, int src_w, int src_h, int src_step, float* dst, int dst_w, int dst_h,
                      cudaStream_t stream) {
   const dim3 block(32, 8);
-  preprocess_kernel<<<grid_for(dst_w, dst_h, block), block, 0, stream>>>(src, src_w, src_h, src_step, dst, dst_w, dst_h);
+  preprocess_kernel<<<grid_for(dst_w, dst_h, block), block, 0, stream>>>(src, src_w, src_h, src_step, dst, dst_w,
+                                                                         dst_h);
 }
 
 void resize_classes(const int32_t* src, int src_w, int src_h, uint8_t* dst, int dst_w, int dst_h, cudaStream_t stream) {

@@ -8,8 +8,8 @@
 
 namespace os_nodes {
 
-inline void declare_float(rclcpp_lifecycle::LifecycleNode& n, const std::string& name, double def, double lo,
-                          double hi, const std::string& desc) {
+inline void declare_float(rclcpp_lifecycle::LifecycleNode& n, const std::string& name, double def, double lo, double hi,
+                          const std::string& desc) {
   rcl_interfaces::msg::ParameterDescriptor d;
   d.description = desc;
   rcl_interfaces::msg::FloatingPointRange r;

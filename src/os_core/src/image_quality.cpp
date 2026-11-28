@@ -24,7 +24,8 @@ ImageQuality image_quality(const uint8_t* bgr, int width, int height, int row_st
   for (int y = 1; y < h - 1; ++y) {
     for (int x = 1; x < w - 1; ++x) {
       const size_t i = static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x);
-      const double lap = grey[i - 1] + grey[i + 1] + grey[i - static_cast<size_t>(w)] + grey[i + static_cast<size_t>(w)] - 4.0 * grey[i];
+      const double lap = grey[i - 1] + grey[i + 1] + grey[i - static_cast<size_t>(w)] +
+                         grey[i + static_cast<size_t>(w)] - 4.0 * grey[i];
       s += lap;
       s2 += lap * lap;
     }

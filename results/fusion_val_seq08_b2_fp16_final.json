@@ -1,0 +1,99 @@
+{
+  "frames": 4071,
+  "point_iou": {
+    "vehicle": 0.7671991625024042,
+    "person": 0.5189919928961833,
+    "two-wheeler": 0.44496863850913565,
+    "ground": 0.9223495194823246,
+    "building": 0.5535454096383512,
+    "vegetation": 0.7915111818019489,
+    "other": 0.1831762644150051
+  },
+  "point_miou": 0.5973917384636219,
+  "object_points": {
+    "edge_share": 0.09986318461425152,
+    "edge_accuracy": 0.7280588478821727,
+    "interior_accuracy": 0.9765997086046787,
+    "background_painted_as_object_at_edge": 0.4097861849689068
+  },
+  "camera": {
+    "objects": {
+      "n": 15428,
+      "accuracy": 0.9395903551983407,
+      "mean_class_recall": 0.7476206959920493,
+      "by_class": {
+        "vehicle": {
+          "n": 13654,
+          "vehicle": 0.9775157463014501,
+          "pedestrian": 0.0005859088911674235,
+          "two-wheeler": 0.00424783946096382,
+          "background": 0.01765050534641863,
+          "unknown": 0.0
+        },
+        "pedestrian": {
+          "n": 668,
+          "vehicle": 0.1661676646706587,
+          "pedestrian": 0.5718562874251497,
+          "two-wheeler": 0.025449101796407185,
+          "background": 0.23652694610778444,
+          "unknown": 0.0
+        },
+        "two-wheeler": {
+          "n": 1106,
+          "vehicle": 0.14285714285714285,
+          "pedestrian": 0.07233273056057866,
+          "two-wheeler": 0.6934900542495479,
+          "background": 0.09132007233273057,
+          "unknown": 0.0
+        }
+      }
+    },
+    "background_clusters": {
+      "n": 93327,
+      "background": 0.9575471192688075,
+      "pedestrian": 0.0009429211267907465,
+      "two-wheeler": 0.0018215521767548511,
+      "vehicle": 0.03968840742764688
+    }
+  },
+  "lidar_size_rule": {
+    "objects": {
+      "n": 15428,
+      "accuracy": 0.4731656728026964,
+      "mean_class_recall": 0.5812304977939857,
+      "by_class": {
+        "vehicle": {
+          "n": 13654,
+          "vehicle": 0.451223084810312,
+          "pedestrian": 0.03273765929397979,
+          "two-wheeler": 0.13549143108246667,
+          "background": 0.38054782481324156,
+          "unknown": 0.0
+        },
+        "pedestrian": {
+          "n": 668,
+          "vehicle": 0.0014970059880239522,
+          "pedestrian": 0.6631736526946108,
+          "two-wheeler": 0.06437125748502993,
+          "background": 0.27095808383233533,
+          "unknown": 0.0
+        },
+        "two-wheeler": {
+          "n": 1106,
+          "vehicle": 0.0018083182640144665,
+          "pedestrian": 0.21699819168173598,
+          "two-wheeler": 0.6292947558770343,
+          "background": 0.1518987341772152,
+          "unknown": 0.0
+        }
+      }
+    },
+    "background_clusters": {
+      "n": 93327,
+      "background": 0.6906254352973952,
+      "pedestrian": 0.08963108210914313,
+      "two-wheeler": 0.0952886088698876,
+      "vehicle": 0.1244548737235741
+    }
+  }
+}

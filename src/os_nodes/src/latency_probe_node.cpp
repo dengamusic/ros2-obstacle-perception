@@ -22,20 +22,21 @@ class LatencyProbeNode : public rclcpp::Node {
   explicit LatencyProbeNode(const rclcpp::NodeOptions& options) : rclcpp::Node("latency_probe", options) {
     const std::string points_type = declare_parameter("points_type", std::string("sensor_msgs/msg/PointCloud2"));
     pub_ = create_publisher<std_msgs::msg::Float64MultiArray>("~/latency", rclcpp::QoS(100).reliable());
-    points_sub_ = create_generic_subscription(
-        "~/input/points", points_type, rclcpp::SensorDataQoS(), [this](std::shared_ptr<rclcpp::SerializedMessage> m) {
-          const auto t = std::chrono::steady_clock::now();
-          // CDR: 4-byte encapsulation header, then header.stamp {int32 sec, uint32 nanosec}, little endian.
-          const auto& raw = m->get_rcl_serialized_message();
-          if (raw.buffer_length < 12) return;
-          int32_t sec;
-          uint32_t nsec;
-          std::memcpy(&sec, raw.buffer + 4, 4);
-          std::memcpy(&nsec, raw.buffer + 8, 4);
-          std::lock_guard<std::mutex> lock(mutex_);
-          arrivals_[static_cast<int64_t>(sec) * 1000000000LL + nsec] = t;
-          while (arrivals_.size() > 200) arrivals_.erase(arrivals_.begin());
-        });
+    points_sub_ = create_generic_subscription("~/input/points", points_type, rclcpp::SensorDataQoS(),
+                                              [this](std::shared_ptr<rclcpp::SerializedMessage> m) {
+                                                const auto t = std::chrono::steady_clock::now();
+                                                // CDR: 4-byte encapsulation header, then header.stamp {int32 sec,
+                                                // uint32 nanosec}, little endian.
+                                                const auto& raw = m->get_rcl_serialized_message();
+                                                if (raw.buffer_length < 12) return;
+                                                int32_t sec;
+                                                uint32_t nsec;
+                                                std::memcpy(&sec, raw.buffer + 4, 4);
+                                                std::memcpy(&nsec, raw.buffer + 8, 4);
+                                                std::lock_guard<std::mutex> lock(mutex_);
+                                                arrivals_[static_cast<int64_t>(sec) * 1000000000LL + nsec] = t;
+                                                while (arrivals_.size() > 200) arrivals_.erase(arrivals_.begin());
+                                              });
     objects_sub_ = create_subscription<autoware_perception_msgs::msg::DetectedObjects>(
         "~/input/objects", rclcpp::QoS(10), [this](autoware_perception_msgs::msg::DetectedObjects::ConstSharedPtr m) {
           const auto t = std::chrono::steady_clock::now();

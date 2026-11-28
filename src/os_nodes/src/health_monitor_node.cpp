@@ -56,13 +56,16 @@ HealthMonitorNode::HealthMonitorNode(const rclcpp::NodeOptions& options)
       max_frozen_diff_(declare_parameter("max_frozen_diff", 0.5)),
       min_point_ratio_(declare_parameter("min_point_ratio", 0.5)),
       managed_node_(declare_parameter("managed_node", std::string("segmentation"))),
-      camera_(static_cast<int>(declare_parameter("fault_frames", 2)), static_cast<int>(declare_parameter("recover_frames", 5))),
-      lidar_(static_cast<int>(get_parameter("fault_frames").as_int()), static_cast<int>(get_parameter("recover_frames").as_int())),
+      camera_(static_cast<int>(declare_parameter("fault_frames", 2)),
+              static_cast<int>(declare_parameter("recover_frames", 5))),
+      lidar_(static_cast<int>(get_parameter("fault_frames").as_int()),
+             static_cast<int>(get_parameter("recover_frames").as_int())),
       diagnostics_(this) {
   image_sub_ = create_subscription<sensor_msgs::msg::Image>(
       "~/input/image", rclcpp::SensorDataQoS(), [this](sensor_msgs::msg::Image::ConstSharedPtr m) { on_image(m); });
   points_sub_ = create_subscription<sensor_msgs::msg::PointCloud2>(
-      "~/input/points", rclcpp::SensorDataQoS(), [this](sensor_msgs::msg::PointCloud2::ConstSharedPtr m) { on_points(m); });
+      "~/input/points", rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::PointCloud2::ConstSharedPtr m) { on_points(m); });
   events_pub_ = create_publisher<std_msgs::msg::String>("~/events", rclcpp::QoS(50).reliable());
   if (!managed_node_.empty()) {
     lifecycle_client_ = create_client<lifecycle_msgs::srv::ChangeState>("/" + managed_node_ + "/change_state");
@@ -92,15 +95,20 @@ void HealthMonitorNode::on_image(sensor_msgs::msg::Image::ConstSharedPtr msg) {
     double diff = 1e9;
     if (grey.size() == previous_grey_.size()) {
       double s = 0;
-      for (size_t i = 0; i < grey.size(); ++i) s += std::abs(static_cast<int>(grey[i]) - static_cast<int>(previous_grey_[i]));
+      for (size_t i = 0; i < grey.size(); ++i)
+        s += std::abs(static_cast<int>(grey[i]) - static_cast<int>(previous_grey_[i]));
       diff = s / static_cast<double>(grey.size());
     }
     previous_grey_ = std::move(grey);
 
-    if (q.brightness < min_brightness_) reason = "blackout";
-    else if (norm_sharpness_ < min_norm_sharpness_) reason = "blur";
-    else if (diff < max_frozen_diff_) reason = "frozen";
-    else if ((now - rclcpp::Time(msg->header.stamp)).seconds() > max_input_age_s_) reason = "old_data";
+    if (q.brightness < min_brightness_)
+      reason = "blackout";
+    else if (norm_sharpness_ < min_norm_sharpness_)
+      reason = "blur";
+    else if (diff < max_frozen_diff_)
+      reason = "frozen";
+    else if ((now - rclcpp::Time(msg->header.stamp)).seconds() > max_input_age_s_)
+      reason = "old_data";
   }
   if (camera_.update(reason)) camera_changed(msg->header.stamp);
 }
@@ -125,7 +133,8 @@ void HealthMonitorNode::on_points(sensor_msgs::msg::PointCloud2::ConstSharedPtr 
 
 void HealthMonitorNode::on_timer() {
   const rclcpp::Time now = this->now();
-  if (last_image_ && (now - *last_image_).seconds() > camera_timeout_s_ && camera_.force_fault("stale")) camera_changed(now);
+  if (last_image_ && (now - *last_image_).seconds() > camera_timeout_s_ && camera_.force_fault("stale"))
+    camera_changed(now);
   if (last_scan_ && (now - *last_scan_).seconds() > lidar_timeout_s_ && lidar_.force_fault("stale")) lidar_changed(now);
 }
 
@@ -149,10 +158,11 @@ void HealthMonitorNode::set_segmentation(bool active) {
   req->transition.id = active ? lifecycle_msgs::msg::Transition::TRANSITION_ACTIVATE
                               : lifecycle_msgs::msg::Transition::TRANSITION_DEACTIVATE;
   segmentation_active_ = active;
-  lifecycle_client_->async_send_request(req, [this, active](rclcpp::Client<lifecycle_msgs::srv::ChangeState>::SharedFuture f) {
-    const bool ok = f.get()->success;
-    event(std::string("segmentation ") + (active ? "activate" : "deactivate") + (ok ? " ok" : " FAILED"), now());
-  });
+  lifecycle_client_->async_send_request(
+      req, [this, active](rclcpp::Client<lifecycle_msgs::srv::ChangeState>::SharedFuture f) {
+        const bool ok = f.get()->success;
+        event(std::string("segmentation ") + (active ? "activate" : "deactivate") + (ok ? " ok" : " FAILED"), now());
+      });
 }
 
 void HealthMonitorNode::event(const std::string& text, const rclcpp::Time& t) {
@@ -168,16 +178,22 @@ void HealthMonitorNode::diagnose_camera(diagnostic_updater::DiagnosticStatusWrap
   stat.add("brightness", brightness_);
   stat.add("normalised_sharpness", norm_sharpness_);
   stat.add("segmentation_active", segmentation_active_);
-  if (!last_image_) stat.summary(DiagnosticStatus::WARN, "no image yet");
-  else if (camera_.faulty()) stat.summary(DiagnosticStatus::WARN, "camera fault (" + camera_.reason() + "): LiDAR-only classes");
-  else stat.summary(DiagnosticStatus::OK, "ok");
+  if (!last_image_)
+    stat.summary(DiagnosticStatus::WARN, "no image yet");
+  else if (camera_.faulty())
+    stat.summary(DiagnosticStatus::WARN, "camera fault (" + camera_.reason() + "): LiDAR-only classes");
+  else
+    stat.summary(DiagnosticStatus::OK, "ok");
 }
 
 void HealthMonitorNode::diagnose_lidar(diagnostic_updater::DiagnosticStatusWrapper& stat) {
   stat.add("recent_scans", recent_points_.size());
-  if (!last_scan_) stat.summary(DiagnosticStatus::WARN, "no scan yet");
-  else if (lidar_.faulty()) stat.summary(DiagnosticStatus::ERROR, "lidar fault (" + lidar_.reason() + ")");
-  else stat.summary(DiagnosticStatus::OK, "ok");
+  if (!last_scan_)
+    stat.summary(DiagnosticStatus::WARN, "no scan yet");
+  else if (lidar_.faulty())
+    stat.summary(DiagnosticStatus::ERROR, "lidar fault (" + lidar_.reason() + ")");
+  else
+    stat.summary(DiagnosticStatus::OK, "ok");
 }
 
 }  // namespace os_nodes

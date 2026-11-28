@@ -1,9 +1,9 @@
 #include "os_core/clustering.hpp"
 
 #include <algorithm>
-#include <initializer_list>
 #include <array>
 #include <cmath>
+#include <initializer_list>
 #include <numeric>
 #include <stdexcept>
 #include <unordered_map>
@@ -36,7 +36,8 @@ int64_t cell_key(int x, int y, int z) {
 EuclideanClustering::EuclideanClustering(ClusterParams params) : params_(params) {
   if (params_.tolerance_min <= 0.f || params_.tolerance_max < params_.tolerance_min || params_.min_points < 1 ||
       params_.max_points < params_.min_points) {
-    throw std::invalid_argument("ClusterParams: need 0 < tolerance_min <= tolerance_max, 1 <= min_points <= max_points");
+    throw std::invalid_argument(
+        "ClusterParams: need 0 < tolerance_min <= tolerance_max, 1 <= min_points <= max_points");
   }
 }
 
@@ -128,7 +129,7 @@ std::vector<std::vector<uint32_t>> EuclideanClustering::cluster(const Cloud& clo
       }
       const float tol_hi = tol_at(0.5f * (ba.rmax + bb.rmax)), tol_lo = tol_at(0.5f * (ba.rmin + bb.rmin));
       if (gap2 >= tol_hi * tol_hi) continue;  // no pair can be close enough
-      bool linked = span2 < tol_lo * tol_lo;   // every pair is close enough
+      bool linked = span2 < tol_lo * tol_lo;  // every pair is close enough
       for (uint32_t k : members[a]) {
         if (linked) break;
         const Point& pa = cloud[pts[k]];

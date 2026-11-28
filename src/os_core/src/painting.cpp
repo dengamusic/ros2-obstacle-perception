@@ -48,9 +48,9 @@ std::array<uint8_t, 256> cityscapes_object_groups() {
   std::array<uint8_t, 256> g;
   g.fill(kUnpainted);
   for (int c : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}) g[static_cast<size_t>(c)] = kBackground;  // road ... terrain
-  g[11] = kPedestrian;                                                   // person
-  for (int c : {12, 17, 18}) g[static_cast<size_t>(c)] = kTwoWheeler;                     // rider, motorcycle, bicycle
-  for (int c : {13, 14, 15, 16}) g[static_cast<size_t>(c)] = kVehicle;                    // car, truck, bus, train
+  g[11] = kPedestrian;                                                                   // person
+  for (int c : {12, 17, 18}) g[static_cast<size_t>(c)] = kTwoWheeler;                    // rider, motorcycle, bicycle
+  for (int c : {13, 14, 15, 16}) g[static_cast<size_t>(c)] = kVehicle;                   // car, truck, bus, train
   return g;
 }
 
@@ -59,7 +59,8 @@ uint8_t size_rule_group(const Box& b) {
     return kVehicle;
   }
   if (b.length <= 1.2f && b.width <= 1.2f && b.height >= 1.f && b.height <= 2.2f) return kPedestrian;
-  if (b.length > 1.2f && b.length <= 2.5f && b.width <= 1.2f && b.height >= 0.8f && b.height <= 2.2f) return kTwoWheeler;
+  if (b.length > 1.2f && b.length <= 2.5f && b.width <= 1.2f && b.height >= 0.8f && b.height <= 2.2f)
+    return kTwoWheeler;
   return kBackground;
 }
 

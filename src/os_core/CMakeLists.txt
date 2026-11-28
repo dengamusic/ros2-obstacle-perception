@@ -59,7 +59,7 @@ ament_export_dependencies(Eigen3 yaml-cpp)
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_os_core
-    test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp test/test_painting.cpp test/test_image_quality.cpp
+    test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp test/test_painting.cpp test/test_image_quality.cpp test/test_kitti_io.cpp
     test/synthetic.cpp)
   target_link_libraries(test_os_core os_core)
   target_compile_definitions(test_os_core PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/data")

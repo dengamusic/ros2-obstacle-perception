@@ -95,7 +95,8 @@ class ClusterDetectorNode : public rclcpp_lifecycle::LifecycleNode {
 
  private:
   static bool has_field(const PointCloud2& m, const std::string& name) {
-    for (const auto& f : m.fields) if (f.name == name) return true;
+    for (const auto& f : m.fields)
+      if (f.name == name) return true;
     return false;
   }
 
@@ -117,7 +118,8 @@ class ClusterDetectorNode : public rclcpp_lifecycle::LifecycleNode {
     std::vector<uint32_t> source_index(cloud.size());
     if (has_field(*msg, "index")) {
       size_t k = 0;
-      for (sensor_msgs::PointCloud2ConstIterator<uint32_t> it(*msg, "index"); it != it.end(); ++it) source_index[k++] = *it;
+      for (sensor_msgs::PointCloud2ConstIterator<uint32_t> it(*msg, "index"); it != it.end(); ++it)
+        source_index[k++] = *it;
     } else {
       for (uint32_t k = 0; k < cloud.size(); ++k) source_index[k] = k;
     }
@@ -199,8 +201,9 @@ class ClusterDetectorNode : public rclcpp_lifecycle::LifecycleNode {
     stat.add("p50_ms", timing_.percentile(0.5));
     stat.add("p99_ms", p99);
     stat.add("budget_ms", budget_ms_);
-    stat.summary(p99 > budget_ms_ ? diagnostic_msgs::msg::DiagnosticStatus::WARN : diagnostic_msgs::msg::DiagnosticStatus::OK,
-                 p99 > budget_ms_ ? "p99 processing time over budget" : "within budget");
+    stat.summary(
+        p99 > budget_ms_ ? diagnostic_msgs::msg::DiagnosticStatus::WARN : diagnostic_msgs::msg::DiagnosticStatus::OK,
+        p99 > budget_ms_ ? "p99 processing time over budget" : "within budget");
   }
 
   std::unique_ptr<os_core::EuclideanClustering> algo_;

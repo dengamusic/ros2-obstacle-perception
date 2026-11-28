@@ -7,8 +7,8 @@
 
 #include "os_core/clustering.hpp"
 
-using os_core::ClusterParams;
 using os_core::Cloud;
+using os_core::ClusterParams;
 using os_core::EuclideanClustering;
 
 namespace {
@@ -28,8 +28,8 @@ std::vector<int> brute_force(const Cloud& c, const ClusterParams& p) {
       for (size_t b = 0; b < n; ++b) {
         if (comp[b] >= 0) continue;
         const float ra = std::hypot(c[a].x, c[a].y), rb = std::hypot(c[b].x, c[b].y);
-        const float tol = std::clamp(p.tolerance_min + p.tolerance_per_m * 0.5f * (ra + rb), p.tolerance_min,
-                                     p.tolerance_max);
+        const float tol =
+            std::clamp(p.tolerance_min + p.tolerance_per_m * 0.5f * (ra + rb), p.tolerance_min, p.tolerance_max);
         const float dx = c[a].x - c[b].x, dy = c[a].y - c[b].y, dz = c[a].z - c[b].z;
         if (dx * dx + dy * dy + dz * dz < tol * tol) {
           comp[b] = next;
@@ -102,10 +102,10 @@ TEST(Clustering, SizeHeightAndRangeFilters) {
   p.max_height = 2.f;
   p.max_range = 30.f;
   Cloud c;
-  for (int i = 0; i < 4; ++i) c.push_back({10.f + 0.1f * static_cast<float>(i), 0.f, 0.f, 0.f});  // kept
-  for (int i = 0; i < 2; ++i) c.push_back({0.f, 10.f + 0.1f * static_cast<float>(i), 0.f, 0.f});  // too small
+  for (int i = 0; i < 4; ++i) c.push_back({10.f + 0.1f * static_cast<float>(i), 0.f, 0.f, 0.f});   // kept
+  for (int i = 0; i < 2; ++i) c.push_back({0.f, 10.f + 0.1f * static_cast<float>(i), 0.f, 0.f});   // too small
   for (int i = 0; i < 8; ++i) c.push_back({-10.f + 0.1f * static_cast<float>(i), 0.f, 0.f, 0.f});  // too large
-  for (int i = 0; i < 4; ++i) c.push_back({40.f + 0.1f * static_cast<float>(i), 0.f, 0.f, 0.f});  // too far
+  for (int i = 0; i < 4; ++i) c.push_back({40.f + 0.1f * static_cast<float>(i), 0.f, 0.f, 0.f});   // too far
   std::vector<float> h(c.size(), 0.5f);
   const auto got = EuclideanClustering(p).cluster(c, std::vector<uint8_t>(c.size(), 1), h);
   ASSERT_EQ(got.size(), 1u);

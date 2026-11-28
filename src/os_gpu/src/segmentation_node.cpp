@@ -97,8 +97,9 @@ void SegmentationNode::diagnose(diagnostic_updater::DiagnosticStatusWrapper& sta
   std::vector<double> g = gpu_ms_;  // CUDA-event time from upload to mask download
   std::sort(g.begin(), g.end());
   stat.add("gpu_p50_ms", g[g.size() / 2]);
-  stat.summary(p99 > budget_ms_ ? diagnostic_msgs::msg::DiagnosticStatus::WARN : diagnostic_msgs::msg::DiagnosticStatus::OK,
-               p99 > budget_ms_ ? "p99 processing time over budget" : "within budget");
+  stat.summary(
+      p99 > budget_ms_ ? diagnostic_msgs::msg::DiagnosticStatus::WARN : diagnostic_msgs::msg::DiagnosticStatus::OK,
+      p99 > budget_ms_ ? "p99 processing time over budget" : "within budget");
 }
 
 }  // namespace os_gpu

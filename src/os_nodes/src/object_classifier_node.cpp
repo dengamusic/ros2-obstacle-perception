@@ -14,10 +14,14 @@ namespace {
 
 uint8_t autoware_label(uint8_t group) {
   switch (group) {
-    case os_core::kVehicle: return ObjectClassification::CAR;
-    case os_core::kPedestrian: return ObjectClassification::PEDESTRIAN;
-    case os_core::kTwoWheeler: return ObjectClassification::BICYCLE;
-    default: return ObjectClassification::UNKNOWN;  // background structure or too few painted points
+    case os_core::kVehicle:
+      return ObjectClassification::CAR;
+    case os_core::kPedestrian:
+      return ObjectClassification::PEDESTRIAN;
+    case os_core::kTwoWheeler:
+      return ObjectClassification::BICYCLE;
+    default:
+      return ObjectClassification::UNKNOWN;  // background structure or too few painted points
   }
 }
 
@@ -59,11 +63,11 @@ ObjectClassifierNode::CallbackReturn ObjectClassifierNode::on_configure(const rc
     masks_.push_back(std::move(m));
     while (masks_.size() > 10) masks_.pop_front();
   });
-  info_sub_ = create_subscription<sensor_msgs::msg::CameraInfo>(
-      "~/input/camera_info", rclcpp::QoS(1), [this](sensor_msgs::msg::CameraInfo::ConstSharedPtr m) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        info_ = std::move(m);
-      });
+  info_sub_ = create_subscription<sensor_msgs::msg::CameraInfo>("~/input/camera_info", rclcpp::QoS(1),
+                                                                [this](sensor_msgs::msg::CameraInfo::ConstSharedPtr m) {
+                                                                  std::lock_guard<std::mutex> lock(mutex_);
+                                                                  info_ = std::move(m);
+                                                                });
   diagnostics_ = std::make_unique<diagnostic_updater::Updater>(this);
   diagnostics_->setHardwareID("fusion");
   diagnostics_->add("camera_fusion", this, &ObjectClassifierNode::diagnose);
@@ -120,9 +124,12 @@ void ObjectClassifierNode::on_lidar(const DetectedObjects::ConstSharedPtr& objec
     info = info_;
   }
   std::string reason;
-  if (!mask) reason = "no camera mask within max_mask_age_s";
-  else if (!info) reason = "no camera_info";
-  else if (mask->encoding != "mono8") reason = "mask is not mono8";
+  if (!mask)
+    reason = "no camera mask within max_mask_age_s";
+  else if (!info)
+    reason = "no camera_info";
+  else if (mask->encoding != "mono8")
+    reason = "mask is not mono8";
 
   Eigen::Isometry3d cam_from_cloud;
   if (reason.empty()) {
@@ -156,7 +163,8 @@ void ObjectClassifierNode::on_lidar(const DetectedObjects::ConstSharedPtr& objec
       P[static_cast<size_t>(r * 4 + c)] = v;
     }
   const os_core::Cloud cloud = from_msg(*clusters);
-  const auto painted = os_core::paint(cloud, P, {static_cast<int>(mask->width), static_cast<int>(mask->height), mask->data.data()});
+  const auto painted =
+      os_core::paint(cloud, P, {static_cast<int>(mask->width), static_cast<int>(mask->height), mask->data.data()});
 
   // Clustered points arrive grouped by cluster_id 1..N, in the same order as the objects.
   std::vector<std::vector<uint32_t>> members(out->objects.size());

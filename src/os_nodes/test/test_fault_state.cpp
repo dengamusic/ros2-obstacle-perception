@@ -7,12 +7,12 @@ TEST(FaultState, DebouncesFaultAndRecovery) {  // REQ-SAFE-04: no flicker on sin
   EXPECT_FALSE(s.update("blur"));  // one bad frame: not yet
   EXPECT_FALSE(s.update(""));      // interrupted
   EXPECT_FALSE(s.update("blur"));
-  EXPECT_TRUE(s.update("blur"));   // two in a row: fault
+  EXPECT_TRUE(s.update("blur"));  // two in a row: fault
   EXPECT_TRUE(s.faulty());
   EXPECT_EQ(s.reason(), "blur");
   EXPECT_FALSE(s.update(""));
   EXPECT_FALSE(s.update(""));
-  EXPECT_TRUE(s.update(""));       // three good frames: recovered
+  EXPECT_TRUE(s.update(""));  // three good frames: recovered
   EXPECT_FALSE(s.faulty());
 }
 

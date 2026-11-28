@@ -19,7 +19,8 @@ int main(int argc, char** argv) {
   }
   const int stride = argc > 2 ? std::stoi(argv[2]) : 1;
   std::vector<fs::path> images;
-  for (const auto& e : fs::directory_iterator(argv[1])) if (e.path().extension() == ".png") images.push_back(e.path());
+  for (const auto& e : fs::directory_iterator(argv[1]))
+    if (e.path().extension() == ".png") images.push_back(e.path());
   std::sort(images.begin(), images.end());
   std::cout << "frame,variant,brightness,sharpness\n";
   auto emit = [](size_t f, const std::string& v, const cv::Mat& m) {

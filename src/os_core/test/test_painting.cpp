@@ -17,10 +17,10 @@ TEST(Painting, ProjectsAndSamples) {  // REQ-FUNC-05
   std::vector<uint8_t> mask(100 * 50, 0);
   mask[25 * 100 + 50] = 7;  // principal point
   const os_core::ClassMask m{100, 50, mask.data()};
-  const os_core::Cloud c{{10, 0, 0, 0},      // centre -> 7
-                         {10, 0.2f, 0, 0},   // left of centre -> 0
-                         {-10, 0, 0, 0},     // behind the camera
-                         {10, 100, 0, 0}};   // outside the image
+  const os_core::Cloud c{{10, 0, 0, 0},     // centre -> 7
+                         {10, 0.2f, 0, 0},  // left of centre -> 0
+                         {-10, 0, 0, 0},    // behind the camera
+                         {10, 100, 0, 0}};  // outside the image
   const auto p = os_core::paint(c, camera(), m);
   EXPECT_EQ(p[0], 7);
   EXPECT_EQ(p[1], 0);

@@ -23,15 +23,15 @@ struct GroundParams {
   std::vector<float> zone_edges{2.7f, 12.0f, 30.0f, 50.0f, 80.0f};
   std::vector<int> zone_rings{2, 4, 4, 4};
   std::vector<int> zone_sectors{16, 32, 54, 32};
-  int num_lowest = 20;          // points averaged for the lowest-point representative
-  float seed_threshold = 0.4f;  // m above that representative to count as a seed
-  float plane_distance = 0.15f; // m above the plane still counted as ground
+  int num_lowest = 20;           // points averaged for the lowest-point representative
+  float seed_threshold = 0.4f;   // m above that representative to count as a seed
+  float plane_distance = 0.15f;  // m above the plane still counted as ground
   int iterations = 3;
-  float max_slope_deg = 15.f;   // max tilt of an accepted plane
-  float max_height_step = 0.4f; // m; max jump of plane height against the inner bin
-  int min_points = 10;          // fewer points: inherit the inner plane
-  float min_planarity = 0.01f;  // middle / largest eigenvalue of the fit points; below: a line, not a plane
-  float min_range = 2.7f;       // closer points (ego vehicle) are ignored: neither ground nor obstacle
+  float max_slope_deg = 15.f;    // max tilt of an accepted plane
+  float max_height_step = 0.4f;  // m; max jump of plane height against the inner bin
+  int min_points = 10;           // fewer points: inherit the inner plane
+  float min_planarity = 0.01f;   // middle / largest eigenvalue of the fit points; below: a line, not a plane
+  float min_range = 2.7f;        // closer points (ego vehicle) are ignored: neither ground nor obstacle
 };
 
 struct GroundResult {

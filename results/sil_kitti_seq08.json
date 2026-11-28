@@ -1,0 +1,205 @@
+{
+  "camera_branch": true,
+  "perf_enforced": true,
+  "requirements": {
+    "REQ-SAFE-01 camera blackout/blur/frozen detected <= 0.3 s": "pass",
+    "REQ-SAFE-02 camera dropout detected <= 0.5 s": "pass",
+    "REQ-SAFE-03 LiDAR dropout detected <= 0.5 s": "pass",
+    "REQ-SAFE-04 LiDAR sparse (blocked sector) detected <= 0.3 s": "pass",
+    "REQ-SAFE-05 recovery reported <= 1.0 s after fault ends": "pass",
+    "REQ-SAFE-06 no false alarms on clean data": "pass",
+    "REQ-SAFE-07 LiDAR-only classes during camera faults, camera classes when clean": "pass",
+    "REQ-FUNC-10 an object list for every scan received, also during camera faults": "pass",
+    "REQ-PERF-01 end-to-end latency p99 <= 100 ms (reference hardware)": "pass"
+  },
+  "faults": [
+    {
+      "fault": "camera_blackout",
+      "detected": true,
+      "detection_s": 0.104,
+      "deadline_s": 0.3,
+      "recovery_s": 0.417
+    },
+    {
+      "fault": "camera_blur",
+      "detected": true,
+      "detection_s": 0.104,
+      "deadline_s": 0.3,
+      "recovery_s": 0.415
+    },
+    {
+      "fault": "camera_frozen",
+      "detected": true,
+      "detection_s": 0.104,
+      "deadline_s": 0.3,
+      "recovery_s": 0.415
+    },
+    {
+      "fault": "camera_dropout",
+      "detected": true,
+      "detection_s": 0.237,
+      "deadline_s": 0.5,
+      "recovery_s": 0.415
+    },
+    {
+      "fault": "lidar_dropout",
+      "detected": true,
+      "detection_s": 0.231,
+      "deadline_s": 0.5,
+      "recovery_s": 0.415
+    },
+    {
+      "fault": "lidar_sparse",
+      "detected": true,
+      "detection_s": 0.102,
+      "deadline_s": 0.3,
+      "recovery_s": 0.415
+    }
+  ],
+  "timeline": [
+    [
+      0.0,
+      "injector: none"
+    ],
+    [
+      5.093,
+      "injector: camera_blackout"
+    ],
+    [
+      5.197,
+      "monitor: camera FAULT blackout"
+    ],
+    [
+      5.21,
+      "monitor: segmentation deactivate ok"
+    ],
+    [
+      8.102,
+      "injector: none"
+    ],
+    [
+      8.519,
+      "monitor: camera OK"
+    ],
+    [
+      8.52,
+      "monitor: segmentation activate ok"
+    ],
+    [
+      12.058,
+      "injector: camera_blur"
+    ],
+    [
+      12.162,
+      "monitor: camera FAULT blur"
+    ],
+    [
+      12.18,
+      "monitor: segmentation deactivate ok"
+    ],
+    [
+      15.07,
+      "injector: none"
+    ],
+    [
+      15.485,
+      "monitor: camera OK"
+    ],
+    [
+      15.49,
+      "monitor: segmentation activate ok"
+    ],
+    [
+      19.015,
+      "injector: camera_frozen"
+    ],
+    [
+      19.119,
+      "monitor: camera FAULT frozen"
+    ],
+    [
+      19.14,
+      "monitor: segmentation deactivate ok"
+    ],
+    [
+      22.024,
+      "injector: none"
+    ],
+    [
+      22.439,
+      "monitor: camera OK"
+    ],
+    [
+      22.44,
+      "monitor: segmentation activate ok"
+    ],
+    [
+      26.073,
+      "injector: camera_dropout"
+    ],
+    [
+      26.31,
+      "monitor: camera FAULT stale"
+    ],
+    [
+      26.31,
+      "monitor: segmentation deactivate ok"
+    ],
+    [
+      29.086,
+      "injector: none"
+    ],
+    [
+      29.501,
+      "monitor: camera OK"
+    ],
+    [
+      29.505,
+      "monitor: segmentation activate ok"
+    ],
+    [
+      33.029,
+      "injector: lidar_dropout"
+    ],
+    [
+      33.26,
+      "monitor: lidar FAULT stale"
+    ],
+    [
+      34.066,
+      "injector: none"
+    ],
+    [
+      34.481,
+      "monitor: lidar OK"
+    ],
+    [
+      37.077,
+      "injector: lidar_sparse"
+    ],
+    [
+      37.179,
+      "monitor: lidar FAULT sparse"
+    ],
+    [
+      40.085,
+      "injector: none"
+    ],
+    [
+      40.5,
+      "monitor: lidar OK"
+    ]
+  ],
+  "false_alarms": [],
+  "scans_received": 438,
+  "outputs_matched": 438,
+  "latency_ms": {
+    "n": 239,
+    "p50": 64.501953,
+    "p99": 78.77706256,
+    "max": 81.451411
+  },
+  "fallback_share_during_camera_faults": 1.0,
+  "fused_share_when_clean": 0.994475138121547,
+  "output_completeness": 1.0
+}

@@ -16,5 +16,6 @@ setup(
         "benchmark = os_tools.benchmark:main",
         "fault_injector = os_tools.fault_injector:main",
         "make_synthetic_bag = os_tools.make_synthetic_bag:main",
+        "sil_report = os_tools.sil_report:main",
     ]},
 )

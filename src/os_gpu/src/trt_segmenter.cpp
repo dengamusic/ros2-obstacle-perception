@@ -34,7 +34,8 @@ TrtSegmenter::TrtSegmenter(const std::string& engine_path) {
 
   runtime_.reset(nvinfer1::createInferRuntime(g_logger));
   engine_.reset(runtime_->deserializeCudaEngine(blob.data(), blob.size()));
-  if (!engine_) throw std::runtime_error("cannot deserialize engine " + engine_path + " (TensorRT version / GPU mismatch?)");
+  if (!engine_)
+    throw std::runtime_error("cannot deserialize engine " + engine_path + " (TensorRT version / GPU mismatch?)");
   context_.reset(engine_->createExecutionContext());
 
   const nvinfer1::Dims in = engine_->getTensorShape("image");
@@ -68,7 +69,8 @@ TrtSegmenter::~TrtSegmenter() {
                   static_cast<void*>(d_score_sum_), static_cast<void*>(d_image_), static_cast<void*>(d_mask_)}) {
     if (p) cudaFree(p);
   }
-  for (auto& e : ev_) if (e) cudaEventDestroy(e);
+  for (auto& e : ev_)
+    if (e) cudaEventDestroy(e);
   if (stream_) cudaStreamDestroy(stream_);
 }
 

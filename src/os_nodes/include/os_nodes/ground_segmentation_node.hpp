@@ -32,7 +32,8 @@ class GroundSegmentationNode : public rclcpp_lifecycle::LifecycleNode {
     declare_float(*this, "sensor_height", d.sensor_height, 0.0, 5.0, "Nominal LiDAR height above ground (m)");
     declare_param(*this, "zone_edges", std::vector<double>(d.zone_edges.begin(), d.zone_edges.end()),
                   "Concentric zone boundaries (m), one more than zones");
-    declare_param(*this, "zone_rings", std::vector<int64_t>(d.zone_rings.begin(), d.zone_rings.end()), "Rings per zone");
+    declare_param(*this, "zone_rings", std::vector<int64_t>(d.zone_rings.begin(), d.zone_rings.end()),
+                  "Rings per zone");
     declare_param(*this, "zone_sectors", std::vector<int64_t>(d.zone_sectors.begin(), d.zone_sectors.end()),
                   "Sectors per zone");
     declare_int(*this, "num_lowest", d.num_lowest, 1, 1000, "Points in the lowest-point representative");
@@ -43,7 +44,8 @@ class GroundSegmentationNode : public rclcpp_lifecycle::LifecycleNode {
     declare_float(*this, "max_height_step", d.max_height_step, 0.0, 5.0, "Max plane height jump vs inner bin (m)");
     declare_int(*this, "min_points", d.min_points, 3, 10000, "Min points to fit a bin plane");
     declare_float(*this, "min_range", d.min_range, 0.0, 20.0, "Points closer than this are ignored (m)");
-    declare_float(*this, "min_planarity", d.min_planarity, 0.0, 1.0, "Reject near-collinear plane fits below this ratio");
+    declare_float(*this, "min_planarity", d.min_planarity, 0.0, 1.0,
+                  "Reject near-collinear plane fits below this ratio");
     declare_float(*this, "processing_budget_ms", 30.0, 1.0, 1000.0, "p99 processing time above this is a WARN");
   }
 

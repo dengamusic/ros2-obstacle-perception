@@ -1,0 +1,125 @@
+{
+  "camera_branch": false,
+  "perf_enforced": false,
+  "requirements": {
+    "REQ-SAFE-01 camera blackout/blur/frozen detected <= 0.3 s": "pass",
+    "REQ-SAFE-02 camera dropout detected <= 0.5 s": "n/a",
+    "REQ-SAFE-03 LiDAR dropout detected <= 0.5 s": "pass",
+    "REQ-SAFE-04 LiDAR sparse (blocked sector) detected <= 0.3 s": "pass",
+    "REQ-SAFE-05 recovery reported <= 1.0 s after fault ends": "pass",
+    "REQ-SAFE-06 no false alarms on clean data": "pass",
+    "REQ-SAFE-07 LiDAR-only classes during camera faults, camera classes when clean": "n/a",
+    "REQ-FUNC-10 an object list for every scan received, also during camera faults": "pass",
+    "REQ-PERF-01 end-to-end latency p99 <= 100 ms (reference hardware)": "n/a"
+  },
+  "faults": [
+    {
+      "fault": "camera_blackout",
+      "detected": true,
+      "detection_s": 0.1,
+      "deadline_s": 0.3,
+      "recovery_s": 0.4
+    },
+    {
+      "fault": "camera_blur",
+      "detected": true,
+      "detection_s": 0.1,
+      "deadline_s": 0.3,
+      "recovery_s": 0.4
+    },
+    {
+      "fault": "lidar_dropout",
+      "detected": true,
+      "detection_s": 0.24,
+      "deadline_s": 0.5,
+      "recovery_s": 0.4
+    },
+    {
+      "fault": "lidar_sparse",
+      "detected": true,
+      "detection_s": 0.1,
+      "deadline_s": 0.3,
+      "recovery_s": 0.4
+    }
+  ],
+  "timeline": [
+    [
+      0.0,
+      "injector: none"
+    ],
+    [
+      5.0,
+      "injector: camera_blackout"
+    ],
+    [
+      5.1,
+      "monitor: camera FAULT blackout"
+    ],
+    [
+      8.0,
+      "injector: none"
+    ],
+    [
+      8.4,
+      "monitor: camera OK"
+    ],
+    [
+      11.0,
+      "injector: camera_blur"
+    ],
+    [
+      11.1,
+      "monitor: camera FAULT blur"
+    ],
+    [
+      14.0,
+      "injector: none"
+    ],
+    [
+      14.4,
+      "monitor: camera OK"
+    ],
+    [
+      18.0,
+      "injector: lidar_dropout"
+    ],
+    [
+      18.24,
+      "monitor: lidar FAULT stale"
+    ],
+    [
+      19.0,
+      "injector: none"
+    ],
+    [
+      19.4,
+      "monitor: lidar OK"
+    ],
+    [
+      22.0,
+      "injector: lidar_sparse"
+    ],
+    [
+      22.1,
+      "monitor: lidar FAULT sparse"
+    ],
+    [
+      25.0,
+      "injector: none"
+    ],
+    [
+      25.4,
+      "monitor: lidar OK"
+    ]
+  ],
+  "false_alarms": [],
+  "scans_received": 288,
+  "outputs_matched": 288,
+  "latency_ms": {
+    "n": 156,
+    "p50": 17.6949665,
+    "p99": 21.082436949999995,
+    "max": 21.312217
+  },
+  "output_completeness": 1.0
+}

@@ -45,7 +45,9 @@ Box fit_box(const Cloud& cloud, const std::vector<uint32_t>& indices, const BoxF
   // Headings are equivalent modulo 90 degrees. Coarse pass over [0, 90), then a fine pass around the best.
   float best_score = -1.f, best_theta = 0.f;
   auto search = [&](float from_deg, float to_deg, float step_deg) {
-    for (float d = from_deg; d < to_deg - 1e-4f; d += step_deg) {
+    const int n = static_cast<int>(std::ceil((to_deg - from_deg) / step_deg - 1e-4f));
+    for (int k = 0; k < n; ++k) {
+      const float d = from_deg + static_cast<float>(k) * step_deg;
       const float theta = std::fmod(d + 90.f, 90.f) * kDeg;
       const float sc = score_at(theta);
       if (sc > best_score) {

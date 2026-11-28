@@ -36,9 +36,9 @@ namespace {
 
 struct Args {
   std::string velodyne_dir, out_dir, params;
-  std::string ground = "ours";   // ours | height | from  (from = read labels written by another method)
-  std::string ground_from;       // dir with <frame>.bin int32 labels (-1 ground) when ground == from
-  std::string cluster = "ours";  // ours | pcl  (pcl = PCL EuclideanClusterExtraction, tolerance_min)
+  std::string ground = "ours";     // ours | height | from  (from = read labels written by another method)
+  std::string ground_from;         // dir with <frame>.bin int32 labels (-1 ground) when ground == from
+  std::string cluster = "ours";    // ours | pcl  (pcl = PCL EuclideanClusterExtraction, tolerance_min)
   float height_threshold = 0.25f;  // height baseline: ground if z < -sensor_height + threshold
   int first = 0, last = -1, threads = 1, stride = 1;
   std::string classes_dir;  // camera class maps (segment_offline output): enables painting
@@ -120,33 +120,57 @@ int main(int argc, char** argv) {
       if (i + 1 >= argc) throw std::runtime_error("missing value for " + k);
       return argv[++i];
     };
-    if (k == "--velodyne") a.velodyne_dir = next();
-    else if (k == "--out") a.out_dir = next();
-    else if (k == "--params") a.params = next();
-    else if (k == "--ground") a.ground = next();
-    else if (k == "--cluster") a.cluster = next();
-    else if (k == "--ground_from") { a.ground_from = next(); a.ground = "from"; }
-    else if (k == "--height_threshold") a.height_threshold = std::stof(next());
-    else if (k == "--first") a.first = std::stoi(next());
-    else if (k == "--last") a.last = std::stoi(next());
-    else if (k == "--stride") a.stride = std::stoi(next());
-    else if (k == "--threads") a.threads = std::stoi(next());
-    else if (k == "--classes") a.classes_dir = next();
-    else if (k == "--calib") a.calib = next();
-    else { usage(); return 2; }
+    if (k == "--velodyne")
+      a.velodyne_dir = next();
+    else if (k == "--out")
+      a.out_dir = next();
+    else if (k == "--params")
+      a.params = next();
+    else if (k == "--ground")
+      a.ground = next();
+    else if (k == "--cluster")
+      a.cluster = next();
+    else if (k == "--ground_from") {
+      a.ground_from = next();
+      a.ground = "from";
+    } else if (k == "--height_threshold")
+      a.height_threshold = std::stof(next());
+    else if (k == "--first")
+      a.first = std::stoi(next());
+    else if (k == "--last")
+      a.last = std::stoi(next());
+    else if (k == "--stride")
+      a.stride = std::stoi(next());
+    else if (k == "--threads")
+      a.threads = std::stoi(next());
+    else if (k == "--classes")
+      a.classes_dir = next();
+    else if (k == "--calib")
+      a.calib = next();
+    else {
+      usage();
+      return 2;
+    }
   }
-  if (a.velodyne_dir.empty() || a.out_dir.empty() || a.params.empty()) { usage(); return 2; }
+  if (a.velodyne_dir.empty() || a.out_dir.empty() || a.params.empty()) {
+    usage();
+    return 2;
+  }
 
   std::vector<fs::path> scans;
   for (const auto& e : fs::directory_iterator(a.velodyne_dir)) {
     if (e.path().extension() == ".bin") scans.push_back(e.path());
   }
   std::sort(scans.begin(), scans.end());
-  const int last = a.last < 0 ? static_cast<int>(scans.size()) - 1 : std::min(a.last, static_cast<int>(scans.size()) - 1);
+  const int last =
+      a.last < 0 ? static_cast<int>(scans.size()) - 1 : std::min(a.last, static_cast<int>(scans.size()) - 1);
   std::vector<int> frames;
   for (int f = a.first; f <= last; f += a.stride) frames.push_back(f);
 
-  if (a.classes_dir.empty() != a.calib.empty()) { usage(); return 2; }
+  if (a.classes_dir.empty() != a.calib.empty()) {
+    usage();
+    return 2;
+  }
   const bool painting = !a.classes_dir.empty();
   const os_core::Projection projection = painting ? kitti_projection(a.calib) : os_core::Projection{};
   const auto groups = os_core::cityscapes_object_groups();
@@ -174,7 +198,8 @@ int main(int argc, char** argv) {
         char name[32];
         std::snprintf(name, sizeof(name), "%06d.bin", f);
         std::ifstream fin(fs::path(a.ground_from) / name, std::ios::binary);
-        if (!fin.read(reinterpret_cast<char*>(ext.data()), static_cast<std::streamsize>(ext.size() * sizeof(int32_t)))) {
+        if (!fin.read(reinterpret_cast<char*>(ext.data()),
+                      static_cast<std::streamsize>(ext.size() * sizeof(int32_t)))) {
           throw std::runtime_error(std::string("cannot read ground labels for frame ") + name);
         }
         g.label.resize(cloud.size());
@@ -183,7 +208,7 @@ int main(int argc, char** argv) {
           const float r = std::hypot(cloud[i].x, cloud[i].y);
           g.height[i] = cloud[i].z + ground.params().sensor_height;
           g.label[i] = r < ground.params().min_range ? os_core::kIgnored
-                       : (ext[i] == -1 ? os_core::kGround : os_core::kObstacle);
+                                                     : (ext[i] == -1 ? os_core::kGround : os_core::kObstacle);
         }
       } else if (a.ground == "height") {
         g.label.resize(cloud.size());
@@ -192,8 +217,9 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < cloud.size(); ++i) {
           const float r = std::hypot(cloud[i].x, cloud[i].y);
           g.height[i] = cloud[i].z - floor_z;
-          g.label[i] = r < ground.params().min_range ? os_core::kIgnored
-                       : (g.height[i] < a.height_threshold ? os_core::kGround : os_core::kObstacle);
+          g.label[i] = r < ground.params().min_range
+                           ? os_core::kIgnored
+                           : (g.height[i] < a.height_threshold ? os_core::kGround : os_core::kObstacle);
         }
       } else {
         g = ground.segment(cloud);
@@ -243,8 +269,8 @@ int main(int argc, char** argv) {
       for (size_t c = 0; c < clusters.size(); ++c) {
         const auto& b = fitted[c];
         boxes << f << ',' << c + 1 << ',' << clusters[c].size() << ',' << b.cx << ',' << b.cy << ',' << b.cz << ','
-              << b.length << ',' << b.width << ',' << b.height << ',' << b.yaw << ','
-              << static_cast<int>(votes[c].cls) << ',' << votes[c].fraction << ',' << votes[c].painted << '\n';
+              << b.length << ',' << b.width << ',' << b.height << ',' << b.yaw << ',' << static_cast<int>(votes[c].cls)
+              << ',' << votes[c].fraction << ',' << votes[c].painted << '\n';
       }
     }
   };

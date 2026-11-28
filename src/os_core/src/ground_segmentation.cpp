@@ -33,7 +33,7 @@ bool fit_plane(const Cloud& cloud, const std::vector<uint32_t>& idx, Plane& out,
     cov += q * q.transpose();
   }
   Eigen::SelfAdjointEigenSolver<Eigen::Matrix3f> solver(cov);
-  const Eigen::Vector3f ev = solver.eigenvalues();  // ascending
+  const Eigen::Vector3f& ev = solver.eigenvalues();  // ascending
   if (ev(1) < min_planarity * ev(2)) return false;
   Eigen::Vector3f n = solver.eigenvectors().col(0);
   if (n.z() < 0.f) n = -n;
@@ -78,13 +78,14 @@ GroundResult GroundSegmentation::segment(const Cloud& cloud) const {
     const Point& q = cloud[i];
     const float r = std::hypot(q.x, q.y);
     if (!std::isfinite(r) || r < r_min || r >= p.zone_edges.back()) continue;
-    const size_t z = static_cast<size_t>(std::upper_bound(p.zone_edges.begin(), p.zone_edges.end(), r) -
-                                         p.zone_edges.begin()) - 1;
+    const size_t z =
+        static_cast<size_t>(std::upper_bound(p.zone_edges.begin(), p.zone_edges.end(), r) - p.zone_edges.begin()) - 1;
     const float ring_w = (p.zone_edges[z + 1] - p.zone_edges[z]) / static_cast<float>(p.zone_rings[z]);
     const int ring = std::min(p.zone_rings[z] - 1, static_cast<int>((r - p.zone_edges[z]) / ring_w));
     float az = std::atan2(q.y, q.x);
     if (az < 0.f) az += kTwoPi;
-    const int sector = std::min(p.zone_sectors[z] - 1, static_cast<int>(az / kTwoPi * static_cast<float>(p.zone_sectors[z])));
+    const int sector =
+        std::min(p.zone_sectors[z] - 1, static_cast<int>(az / kTwoPi * static_cast<float>(p.zone_sectors[z])));
     bins[zone_offset[z] + static_cast<size_t>(ring * p.zone_sectors[z] + sector)].push_back(i);
   }
 
@@ -110,8 +111,8 @@ GroundResult GroundSegmentation::segment(const Cloud& cloud) const {
         } else if (z > 0) {
           const int ps = std::min(p.zone_sectors[z - 1] - 1,
                                   static_cast<int>(az_c / kTwoPi * static_cast<float>(p.zone_sectors[z - 1])));
-          inner = planes[zone_offset[z - 1] +
-                         static_cast<size_t>((p.zone_rings[z - 1] - 1) * p.zone_sectors[z - 1] + ps)];
+          inner =
+              planes[zone_offset[z - 1] + static_cast<size_t>((p.zone_rings[z - 1] - 1) * p.zone_sectors[z - 1] + ps)];
         }
 
         Plane plane = inner;
@@ -143,7 +144,8 @@ GroundResult GroundSegmentation::segment(const Cloud& cloud) const {
               const float rc = p.zone_edges[z] + (static_cast<float>(ring) + 0.5f) * ring_w;
               const float xc = rc * std::cos(az_c), yc = rc * std::sin(az_c);
               const bool flat_enough = fitted.n.z() >= min_nz;
-              const bool continuous = std::fabs(fitted.height_at(xc, yc) - inner.height_at(xc, yc)) <= p.max_height_step;
+              const bool continuous =
+                  std::fabs(fitted.height_at(xc, yc) - inner.height_at(xc, yc)) <= p.max_height_step;
               if (flat_enough && continuous) plane = fitted;
             }
           }
