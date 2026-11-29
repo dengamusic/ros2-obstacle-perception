@@ -52,17 +52,17 @@ if(PCL_FOUND AND OpenCV_FOUND)
 endif()
 
 install(DIRECTORY include/ DESTINATION include)
-install(TARGETS op_core EXPORT export_os_core ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
-ament_export_targets(export_os_core HAS_LIBRARY_TARGET)
+install(TARGETS op_core EXPORT export_op_core ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
+ament_export_targets(export_op_core HAS_LIBRARY_TARGET)
 ament_export_dependencies(Eigen3 yaml-cpp)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_os_core
+  ament_add_gtest(test_op_core
     test/test_ground_segmentation.cpp test/test_clustering.cpp test/test_box_fit.cpp test/test_params_yaml.cpp test/test_painting.cpp test/test_image_quality.cpp test/test_kitti_io.cpp
     test/synthetic.cpp)
-  target_link_libraries(test_os_core op_core)
-  target_compile_definitions(test_os_core PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/data")
+  target_link_libraries(test_op_core op_core)
+  target_compile_definitions(test_op_core PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/data")
 endif()
 
 ament_package()

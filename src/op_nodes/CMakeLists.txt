@@ -47,8 +47,8 @@ install(TARGETS op_nodes ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_os_nodes test/test_cloud_conversions.cpp test/test_nodes.cpp test/test_fault_state.cpp)
-  target_link_libraries(test_os_nodes op_nodes)
+  ament_add_gtest(test_op_nodes test/test_cloud_conversions.cpp test/test_nodes.cpp test/test_fault_state.cpp)
+  target_link_libraries(test_op_nodes op_nodes)
 endif()
 
 ament_package()

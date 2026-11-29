@@ -49,8 +49,8 @@ install(TARGETS segment_offline DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_os_gpu test/test_kernels.cpp)
-  target_link_libraries(test_os_gpu op_gpu_core)
+  ament_add_gtest(test_op_gpu test/test_kernels.cpp)
+  target_link_libraries(test_op_gpu op_gpu_core)
 endif()
 
 ament_package()

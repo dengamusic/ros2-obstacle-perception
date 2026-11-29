@@ -18,4 +18,4 @@ Kernbibliothek. Auf einem 45-Sekunden-Abschnitt der zurückgehaltenen KITTI-Sequ
 Fehlern besteht der SIL-Test alle neun Anforderungen; die Latenz vom Scan bis zur klassifizierten Objektliste
 liegt bei p99 78,8 ms (RTX 4090). Die Genauigkeitswerte stammen aus allen 4071 Scans der Sequenz 08.
 
-Ergebnisse, Grenzen und Vergleich mit Patchwork++ und Autoware: siehe [README](../README.md).
+Ergebnisse, Grenzen und Vergleich mit Patchwork++ und Autoware: siehe [results.md](results.md).

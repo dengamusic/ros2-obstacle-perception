@@ -26,7 +26,7 @@ sequences unless marked held-out.
   points are nearly a line (one ring arc far away) inherit the inner plane: found by a unit test after the
   freeze; training metrics unchanged (F1 0.9335 -> 0.9334). A second fix (limit the plane's turn between bins)
   was tried and removed: it lowered training F1 to 0.914 because real kerbs and terrain do change slope.
-  Compared on the held-out sequence with Patchwork++ (library defaults): see README.
+  Compared on the held-out sequence with Patchwork++ (library defaults): see [results](results.md).
 - **Clustering: exact Euclidean connectivity, union-find over grid cells.** Cells are small enough
   (tolerance / sqrt 3) that each is connected internally; cells are linked when one point pair is close
   enough, using per-cell bounding boxes to skip or accept pairs without looking at points. 68 -> 30 ms median,
@@ -38,7 +38,7 @@ sequences unless marked held-out.
   step of the exhaustive search on 50 noisy shapes.
 - **Parameters were tuned on sequences 00-07, 09, 10 with selection rules fixed before the search**
   (`op_tools/tune.py`); sequence 08 was scored once with the frozen parameters. The ground rule (maximise F1)
-  ignored phantom obstacles and doubled them (4.2 -> 8.0 per scan); kept as decided, reported in the README.
+  ignored phantom obstacles and doubled them (4.2 -> 8.0 per scan); kept as decided, reported in [results](results.md).
 
 ## Camera branch
 

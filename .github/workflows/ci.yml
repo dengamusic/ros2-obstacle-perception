@@ -57,9 +57,9 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
           source /opt/ros/jazzy/setup.bash
-          cmake -S src/op_core -B build_asan -DOS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+          cmake -S src/op_core -B build_asan -DOP_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build build_asan -j 4
-          ./build_asan/test_os_core
+          ./build_asan/test_op_core
 
   coverage:
     runs-on: ubuntu-24.04
@@ -71,9 +71,9 @@ jobs:
         run: |
           apt-get update && apt-get install -y --no-install-recommends gcovr
           source /opt/ros/jazzy/setup.bash
-          cmake -S src/op_core -B build_cov -DOS_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
+          cmake -S src/op_core -B build_cov -DOP_COVERAGE=ON -DCMAKE_BUILD_TYPE=Debug
           cmake --build build_cov -j 4
-          ./build_cov/test_os_core
+          ./build_cov/test_op_core
           gcovr -r src/op_core --object-directory build_cov --filter src/op_core/src --fail-under-line 90 \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
