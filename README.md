@@ -88,7 +88,11 @@ an embedded target. More in [docs/results.md](docs/results.md) and [docs/safety.
 
 ## Licences
 
-Code: Apache-2.0. KITTI/SemanticKITTI (CC BY-NC-SA 3.0) are not redistributed. The SegFormer weights
-(`nvidia/segformer-b2-finetuned-cityscapes-1024-1024`) are under NVIDIA's own licence.
+- Code: [Apache-2.0](LICENSE), Copyright 2026 Nick Deng.
+- KITTI and SemanticKITTI (CC BY-NC-SA 3.0) are not included. The demo GIF is made from KITTI sequence 08
+  (Geiger et al., 2012; Behley et al., 2019) and is under CC BY-NC-SA 3.0.
+- The SegFormer weights (`nvidia/segformer-b2-finetuned-cityscapes-1024-1024`) are not included; they are
+  downloaded by `models/export_segformer.py` and are under NVIDIA's SegFormer licence (non-commercial).
+- Patchwork++ (BSD-2-Clause) is cloned at build time by `baselines/patchworkpp/build.sh`.
 
 [Kurzfassung auf Deutsch](docs/kurzfassung_de.md)
