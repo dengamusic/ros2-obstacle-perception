@@ -1,5 +1,7 @@
 # ros2-obstacle-perception
 
+[![ci](https://github.com/dengamusic/ros2-obstacle-perception/actions/workflows/ci.yml/badge.svg)](https://github.com/dengamusic/ros2-obstacle-perception/actions/workflows/ci.yml)
+
 Camera + LiDAR obstacle detection for ROS 2 Jazzy, in C++17 with a TensorRT camera branch. A health monitor
 detects sensor faults and switches to LiDAR-only classification. Requirements are verified by a
 software-in-the-loop test with injected faults.
